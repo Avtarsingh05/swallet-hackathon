@@ -1,0 +1,120 @@
+
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // --- 1. CORE IDENTITY PROTOCOLS ---
+    function isSignedIn() { return request.auth != null; }
+    
+    // MASTER AUTHORIZATION: Global "God Mode" UIDs
+    function isMaster() {
+      return isSignedIn() && (
+        request.auth.uid in ['hpQ4NG08rmXhHA0ToSiZvy6z91v1', '28cvXGsv0Qgc1saufbFXIYsnv8y1'] ||
+        get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.role == 'owner'
+      );
+    }
+    
+    function isAdmin() {
+      return isSignedIn() && (
+        isMaster() || 
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    // --- 2. GLOBAL OVERRIDE (MASTER) ---
+    match /{document=**} {
+      allow read, write: if isMaster();
+    }
+
+    // --- 3. CONTEST ARENA PROTOCOLS ---
+    match /contests/{id} {
+      allow read: if true;
+      allow write: if isAdmin() && (isMaster() || request.resource.data.tenantId == get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.tenantId);
+      
+      match /teams/{teamId} { allow read, write: if isSignedIn(); }
+      match /participants/{uid} { allow read, write: if isSignedIn(); }
+      match /submissions/{uid} { allow read, write: if isSignedIn(); }
+    }
+
+    // --- 4. COLLECTION GROUP PROTOCOLS (CRITICAL) ---
+    match /{path=**}/submissions/{uid} {
+      allow read: if isSignedIn() && (request.auth.uid == uid || isAdmin());
+      allow write: if isSignedIn() && (request.auth.uid == uid || isAdmin());
+    }
+    
+    match /{path=**}/registrations/{id} {
+      allow read: if isSignedIn() && (request.auth.uid == resource.data.uid || isAdmin());
+    }
+
+    // --- 5. SYSTEM DATA COLLECTIONS ---
+    match /stockAvatars/{id} { allow read: if true; allow write: if isAdmin(); }
+    match /stockPosters/{id} { allow read: if true; allow write: if isAdmin(); }
+    match /stockRules/{id} { allow read: if true; allow write: if isAdmin(); }
+    match /banners/{id} { allow read: if true; allow write: if isAdmin(); }
+    match /notifications/{id} { allow read: if true; allow write: if isAdmin(); }
+    match /faqs/{id} { allow read: if true; allow write: if isAdmin(); }
+    match /leaderboard/{id} { allow read: if true; allow write: if isAdmin(); }
+    match /shopItems/{id} { allow read: if true; allow write: if isAdmin(); }
+
+    // Payment gateway settings — readable by all, writable only by Master (Owner)
+    match /settings/payment_gateways {
+      allow read: if true;
+      allow write: if isMaster();
+    }
+    // Other settings docs
+    match /settings/{id} { allow read: if true; allow write: if isAdmin(); }
+    
+    match /userNotifications/{id} { 
+      allow read: if isSignedIn(); 
+      allow write: if isAdmin(); 
+    }
+    
+    match /deletionRequests/{id} {
+      allow create: if isSignedIn() && request.resource.data.uid == request.auth.uid;
+      allow read, delete: if isSignedIn() && (resource.data.uid == request.auth.uid || isAdmin());
+      allow update: if isAdmin();
+    }
+
+    // --- 6. SUPPORT UPLINK PROTOCOLS ---
+    match /support_chats/{userId} {
+      allow read, write: if isSignedIn() && (request.auth.uid == userId || isAdmin());
+      
+      match /messages/{msgId} {
+        allow read, write: if isSignedIn() && (request.auth.uid == userId || isAdmin());
+      }
+    }
+
+    // --- 7. USER DATA PROTECTION ---
+    match /users/{uid} {
+      allow read, write: if isSignedIn() && (request.auth.uid == uid || isAdmin());
+      match /registrations/{id} { allow read, write: if isSignedIn() && (request.auth.uid == uid || isAdmin()); }
+      // winnings: users can read their own; admins can read AND write (needed for declare-winners batch)
+      match /winnings/{id} { 
+        allow read: if isSignedIn() && (request.auth.uid == uid || isAdmin());
+        allow write: if isAdmin();
+      }
+      match /withdrawalRequests/{id} { allow read, write: if isSignedIn() && (request.auth.uid == uid || isAdmin()); }
+      match /walletTopups/{id} { allow read, write: if isSignedIn() && (request.auth.uid == uid || isAdmin()); }
+      match /ledger/{id} { allow read, write: if isSignedIn(); }
+    }
+
+    // --- 8. INTERNAL LOGS & FULFILLMENT ---
+    match /admins/{uid} {
+      allow read: if isSignedIn();
+      allow write: if isMaster();
+    }
+    match /shopOrders/{id} {
+      allow create: if isSignedIn();
+      allow read: if isSignedIn() && (resource.data.uid == request.auth.uid || isAdmin());
+      allow update: if isAdmin();
+    }
+    match /payments/{id} {
+      allow read: if isSignedIn() && (resource.data.uid == request.auth.uid || isAdmin());
+      allow write: if isMaster(); // Admin SDK bypasses these rules; this covers client writes if any
+    }
+    match /global_transactions/{id} {
+      allow read: if isAdmin();
+      allow create: if isSignedIn();
+    }
+  }
+}

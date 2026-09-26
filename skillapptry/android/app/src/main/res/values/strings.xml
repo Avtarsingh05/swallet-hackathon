@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">SkillEra</string>
+    <string name="title_activity_main">SkillEra</string>
+    <string name="package_name">online.skillera.app</string>
+    <string name="custom_url_scheme">online.skillera.app</string>
+</resources>

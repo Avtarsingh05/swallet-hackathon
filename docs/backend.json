@@ -1,0 +1,163 @@
+
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "displayId": { "type": "string", "description": "Human-readable unique identifier like SK-12345" },
+        "name": { "type": "string" },
+        "email": { "type": "string", "format": "email" },
+        "phone": { "type": "string" },
+        "walletBalance": { "type": "number" },
+        "upiId": { "type": "string" },
+        "photoURL": { "type": "string" },
+        "lastNotificationReadTimestamp": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "name", "email"]
+    },
+    "Contest": {
+      "title": "Contest",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "displayId": { "type": "string", "description": "Human-readable match identifier like MT-12345" },
+        "name": { "type": "string" },
+        "type": { "type": "string", "enum": ["BGMI", "Free Fire", "COD", "COC", "Hackathon"] },
+        "matchType": { "type": "string", "enum": ["normal", "premium"] },
+        "entryFee": { "type": "number" },
+        "prize": { "type": "number" },
+        "totalSlots": { "type": "number" },
+        "slotsFilled": { "type": "number" },
+        "startTime": { "type": "string", "format": "date-time" },
+        "status": { "type": "string", "enum": ["ongoing", "upcoming", "completed", "cancelled", "live"] },
+        "description": { "type": "string" },
+        "image": { "type": "string" },
+        "rules": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "BrandingSettings": {
+      "title": "Branding Settings",
+      "type": "object",
+      "properties": {
+        "logoUrl": { "type": "string" },
+        "apkUrl": { "type": "string" }
+      }
+    },
+    "SplashSettings": {
+      "title": "Splash Settings",
+      "type": "object",
+      "properties": {
+        "videoUrl": { "type": "string" },
+        "isActive": { "type": "boolean" }
+      }
+    },
+    "PaymentSettings": {
+      "title": "Payment Settings",
+      "type": "object",
+      "properties": {
+        "qrCodeUrl": { "type": "string" }
+      }
+    },
+    "HUDSettings": {
+      "title": "HUD Settings",
+      "type": "object",
+      "properties": {
+        "isBattleAlertEnabled": { "type": "boolean" }
+      }
+    },
+    "StockAvatar": {
+      "title": "Stock Avatar",
+      "type": "object",
+      "properties": {
+        "mediaUrl": { "type": "string" },
+        "isActive": { "type": "boolean" },
+        "order": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["mediaUrl", "isActive", "order"]
+    },
+    "StockPoster": {
+      "title": "Stock Poster",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "mediaUrl": { "type": "string" },
+        "isActive": { "type": "boolean" },
+        "order": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["mediaUrl", "isActive", "order"]
+    },
+    "StockRule": {
+      "title": "Stock Rule",
+      "type": "object",
+      "properties": {
+        "text": { "type": "string" },
+        "isActive": { "type": "boolean" },
+        "category": { "type": "string", "description": "Optional category like BGMI, General, etc." },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["text", "isActive"]
+    },
+    "DeletionRequest": {
+      "title": "Deletion Request",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "userName": { "type": "string" },
+        "userEmail": { "type": "string" },
+        "updateEmail": { "type": "string", "description": "Email provided by user for deletion updates" },
+        "status": { "type": "string", "enum": ["pending", "processed"] },
+        "requestedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "updateEmail", "status"]
+    }
+  },
+  "auth": {
+    "providers": ["password", "phone", "anonymous"]
+  },
+  "firestore": {
+    "/users/{uid}": {
+      "schema": { "$ref": "#/entities/User" },
+      "description": "User profiles and wallet balance."
+    },
+    "/contests/{contestId}": {
+      "schema": { "$ref": "#/entities/Contest" },
+      "description": "Gaming and hackathon match details."
+    },
+    "/settings/branding": {
+      "schema": { "$ref": "#/entities/BrandingSettings" },
+      "description": "App branding configurations like logo."
+    },
+    "/settings/splash": {
+      "schema": { "$ref": "#/entities/SplashSettings" },
+      "description": "Splash screen video settings."
+    },
+    "/settings/payment": {
+      "schema": { "$ref": "#/entities/PaymentSettings" },
+      "description": "Payment settings like QR codes."
+    },
+    "/settings/hud": {
+      "schema": { "$ref": "#/entities/HUDSettings" },
+      "description": "Dashboard HUD display settings."
+    },
+    "/stockAvatars/{avatarId}": {
+      "schema": { "$ref": "#/entities/StockAvatar" },
+      "description": "Pre-defined avatar images for users to choose from."
+    },
+    "/stockPosters/{posterId}": {
+      "schema": { "$ref": "#/entities/StockPoster" },
+      "description": "Reusable tournament thumbnails/posters."
+    },
+    "/stockRules/{ruleId}": {
+      "schema": { "$ref": "#/entities/StockRule" },
+      "description": "Pre-defined rules for admins to select during contest creation."
+    },
+    "/deletionRequests/{requestId}": {
+      "schema": { "$ref": "#/entities/DeletionRequest" },
+      "description": "Requests from users to delete their accounts."
+    }
+  }
+}

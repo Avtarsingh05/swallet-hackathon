@@ -1,0 +1,52 @@
+{
+  "placeholderImages": [
+    {
+      "id": "app-logo",
+      "description": "Skill Era controller logo",
+      "imageUrl": "https://res.cloudinary.com/dian1nfyk/image/upload/v1740485404/logo_main.png",
+      "imageHint": "gaming controller"
+    },
+    {
+      "id": "bgmi-1",
+      "description": "BGMI tournament poster",
+      "imageUrl": "https://images.unsplash.com/photo-1652734935726-7afd52076e7f?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw4fHxnYW1pbmclMjBlc3BvcnRzfGVufDB8fHx8MTc2OTAwNTgxNHww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "gaming esports"
+    },
+    {
+      "id": "freefire-1",
+      "description": "Free Fire tournament poster",
+      "imageUrl": "https://images.unsplash.com/photo-1626758335399-3cfe7e92673e?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw5fHxmaXJlJTIwY2hhcmFjdGVyfGVufDB8fHx8MTc2OTAwNTgxNHww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "fire character"
+    },
+    {
+      "id": "cod-1",
+      "description": "Call of Duty tournament poster",
+      "imageUrl": "https://images.unsplash.com/photo-1543031073-831cff897aca?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw0fHxzb2xkaWVyJTIwd2FyfGVufDB8fHx8MTc2OTAwNTgxNHww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "soldier war"
+    },
+    {
+      "id": "hackathon-1",
+      "description": "Hackathon poster",
+      "imageUrl": "https://images.unsplash.com/photo-1625535069703-a67ae00bd6de?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHxfHGNvZGUlMjBjb21wdXRlcnxlbnwwfHx8fDE3Njg5NDA4NjF8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "code computer"
+    },
+    {
+      "id": "coc-1",
+      "description": "Clash of Clans tournament poster",
+      "imageUrl": "https://images.unsplash.com/photo-1761948244883-05a6a0454cc4?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwyfHxmYW50YXN5JTIwYmF0dGxlfGVufDB8fHx8MTc2ODk2ODgxOHww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "fantasy battle"
+    },
+    {
+      "id": "login-hero",
+      "description": "Gaming arena for login page",
+      "imageUrl": "https://images.unsplash.com/photo-1725808885411-91a0f10c0136?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwzfHxuZW9uJTIwZ2FtaW5nfGVufDB8fHx8MTc2OTAwNTgxNHww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "neon gaming"
+    },
+    {
+      "id": "default-avatar",
+      "description": "Ghost gaming avatar",
+      "imageUrl": "https://res.cloudinary.com/dian1nfyk/image/upload/v1740485000/ghost_default.jpg",
+      "imageHint": "ghost soldier"
+    }
+  ]
+}
