@@ -1,7 +1,9 @@
 'use client';
+
 import { useUser, useFirebase, useDoc, useMemoFirebase } from '@/firebase';
 import { Button } from '@/components/ui/button';
-import { ArrowLeft, HelpCircle, ShieldCheck, Loader2 } from 'lucide-react';
+import { ArrowLeft, HelpCircle, ShieldCheck } from 'lucide-react';
+import { AppShellSkeleton } from '@/components/layout/loading-skeletons';
 import { useRouter, usePathname } from 'next/navigation';
 import { UserNav } from '@/components/layout/user-nav';
 import { Logo } from '@/components/layout/logo';
@@ -12,6 +14,7 @@ import { UserNotifications } from '@/components/layout/user-notifications';
 import { SplashScreen } from '@/components/layout/splash-screen';
 import { IdentitySetup } from '@/components/layout/identity-setup';
 import { DesktopTopNav } from '@/components/layout/desktop-top-nav';
+import { MobileBottomNav } from '@/components/layout/mobile-bottom-nav';
 import { PageTransition } from '@/components/layout/page-transition';
 import Link from 'next/link';
 
@@ -20,126 +23,119 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const { user, isUserLoading } = useUser();
   const { firestore } = useFirebase();
-  
+
   const [showSplash, setShowSplash] = useState(false);
   const [isSplashChecked, setIsSplashChecked] = useState(false);
 
-  // Core user data fetch
-  const userDocRef = useMemoFirebase(() => user ? doc(firestore, 'users', user.uid) : null, [firestore, user]);
+  const userDocRef = useMemoFirebase(
+    () => (user ? doc(firestore, 'users', user.uid) : null),
+    [firestore, user]
+  );
   const { data: appUser, isLoading: isAppUserLoading } = useDoc<AppUser>(userDocRef);
 
   useEffect(() => {
     if (isUserLoading) return;
-    
-    // Auth Guard: Redirect if not logged in
+
     if (!user) {
       router.replace('/');
       return;
     }
 
-    // Splash Guard: Only once per session
     if (user && !isSplashChecked) {
-        const hasSeenSplash = sessionStorage.getItem('skillera_splash_shown');
-        if (!hasSeenSplash) {
-            setShowSplash(true);
-            sessionStorage.setItem('skillera_splash_shown', 'true');
-        }
-        setIsSplashChecked(true);
+      const hasSeenSplash = sessionStorage.getItem('skillera_splash_shown');
+      if (!hasSeenSplash) {
+        setShowSplash(true);
+        sessionStorage.setItem('skillera_splash_shown', 'true');
+      }
+      setIsSplashChecked(true);
     }
   }, [user, isUserLoading, router, isSplashChecked]);
-  
+
   const handleSplashComplete = () => {
-      setShowSplash(false);
+    setShowSplash(false);
   };
 
-  // Initial authentication loading state
   if (isUserLoading) {
-    return (
-      <div className="flex h-screen w-full items-center justify-center bg-background">
-        <Loader2 className="h-8 w-8 animate-spin text-primary" />
-      </div>
-    );
+    return <AppShellSkeleton />;
   }
 
-  // Auth Guard fallback
   if (!user) return null;
 
-  // Handle Splash Screen overlay
   if (showSplash) {
-      return <SplashScreen onComplete={handleSplashComplete} />;
+    return <SplashScreen onComplete={handleSplashComplete} />;
   }
 
-  // Wait for profile data before checking identity status
   if (isAppUserLoading) {
-    return (
-      <div className="flex h-screen w-full items-center justify-center bg-background">
-        <Loader2 className="h-8 w-8 animate-spin text-primary" />
-      </div>
-    );
+    return <AppShellSkeleton />;
   }
 
-  // Identity Guard: Force name entry for new users
   const isNewUser = appUser && (appUser.name === 'New User' || !appUser.name);
   if (isNewUser) {
-      return <IdentitySetup uid={user.uid} />;
+    return <IdentitySetup uid={user.uid} />;
   }
 
   const showBackButton = pathname !== '/dashboard';
 
-
   return (
-    <div className="flex min-h-screen w-full flex-col relative">
+    <div className="flex min-h-svh w-full flex-col relative">
+      {/* Desktop Header */}
+      <DesktopTopNav />
 
-        {/* ══════════════════════════════════════════════════════
-            DESKTOP HEADER — hidden on mobile (md:flex inside)
-            Mobile layout is completely untouched below
-        ══════════════════════════════════════════════════════ */}
-        <DesktopTopNav />
-
-        {/* ══════════════════════════════════════════════════════
-            MOBILE HEADER — hidden on desktop (md:hidden)
-        ══════════════════════════════════════════════════════ */}
-        <header className="md:hidden sticky top-0 flex h-14 items-center justify-between gap-4 border-b border-white/5 bg-background/85 backdrop-blur-md px-3 z-50">
-            <div className="flex items-center gap-3">
+      {/* Mobile Header */}
+      <header className="md:hidden sticky top-0 z-50 border-b border-border bg-[#0A1220]/95 backdrop-blur-xl">
+        <div className="flex h-14 items-center justify-between gap-2 px-3">
+          <div className="flex items-center gap-2 min-w-0">
             {showBackButton ? (
-                <Button variant="outline" size="icon" className="h-8 w-8 rounded-full" onClick={() => router.back()}>
-                <ArrowLeft className="h-3.5 w-3.5" />
-                <span className="sr-only">Back</span>
-                </Button>
+              <Button
+                variant="outline"
+                size="icon"
+                className="h-9 w-9 rounded-xl border-border bg-card shrink-0"
+                onClick={() => router.back()}
+                aria-label="Go back"
+              >
+                <ArrowLeft className="h-4 w-4" />
+              </Button>
             ) : (
-                <Logo className="scale-75 origin-left" />
+              <Logo compact />
             )}
-            </div>
-            <div className="flex items-center gap-1">
-                <UserNotifications />
-                <Button variant="ghost" size="icon" className="h-8 w-8 rounded-full" asChild title="Rules">
-                <Link href="/rules">
-                    <ShieldCheck className="h-4 w-4" />
-                    <span className="sr-only">Rules</span>
-                </Link>
-                </Button>
-                <Button variant="ghost" size="icon" className="h-8 w-8 rounded-full" asChild title="Support">
-                <Link href="/support">
-                    <HelpCircle className="h-4 w-4" />
-                    <span className="sr-only">Support</span>
-                </Link>
-                </Button>
-                <UserNav />
-            </div>
-        </header>
+          </div>
 
-        {/* ══════════════════════════════════════════════════════
-            MAIN CONTENT
-            On desktop: wider max-width, more padding
-            On mobile: compact as before
-        ══════════════════════════════════════════════════════ */}
-        <main className="flex-1 flex flex-col p-1.5 overflow-y-auto md:p-8 md:max-w-7xl md:w-full md:mx-auto">
-            <PageTransition>
-              {children}
-            </PageTransition>
-        </main>
+          <div className="flex items-center gap-1 shrink-0">
+            <UserNotifications />
+            <Button
+              variant="ghost"
+              size="icon"
+              className="h-9 w-9 rounded-xl"
+              asChild
+              title="Rules"
+            >
+              <Link href="/rules" aria-label="Rules">
+                <ShieldCheck className="h-4 w-4 text-foreground" />
+              </Link>
+            </Button>
+            <Button
+              variant="ghost"
+              size="icon"
+              className="h-9 w-9 rounded-xl"
+              asChild
+              title="Support"
+            >
+              <Link href="/support" aria-label="Support">
+                <HelpCircle className="h-4 w-4 text-foreground" />
+              </Link>
+            </Button>
+            <UserNav />
+          </div>
+        </div>
+      </header>
 
+      {/* Main Content — comfortable clearance above h-16 bottom nav */}
+      <main className="flex-1 flex flex-col w-full px-3 pt-3.5 pb-20 md:px-6 lg:px-10 md:py-8 md:pb-12 max-w-7xl mx-auto">
+        <PageTransition>{children}</PageTransition>
+      </main>
 
+      {/* Mobile Bottom Navigation */}
+      <MobileBottomNav />
     </div>
   );
 }

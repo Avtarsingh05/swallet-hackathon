@@ -38,22 +38,22 @@ const STEPS = [
 
 export default function SWalletDownloadGuidePage() {
   return (
-    <div className="min-h-screen bg-[#020817] pb-16">
+    <div className="min-h-full bg-[#050914] pb-12">
       {/* Header */}
-      <div className="sticky top-0 z-10 bg-[#020817]/90 backdrop-blur-md border-b border-white/5 px-4 py-3 flex items-center gap-3">
+      <div className="sticky top-0 z-10 bg-[#0A1220]/90 backdrop-blur-md border-b border-border px-4 py-3 flex items-center gap-3 rounded-t-2xl">
         <Link href="/wallet" className="p-2 rounded-xl hover:bg-white/5 transition-colors">
-          <ArrowLeft className="h-5 w-5 text-white" />
+          <ArrowLeft className="h-5 w-5 text-foreground" />
         </Link>
         <div>
-          <h1 className="text-base font-black text-white uppercase tracking-tight">Get SWallet</h1>
-          <p className="text-[10px] text-primary/70 font-bold uppercase tracking-widest">Withdrawal & Payout App</p>
+          <h1 className="text-base font-bold text-foreground tracking-tight">Get SWallet</h1>
+          <p className="text-[11px] text-primary font-semibold uppercase tracking-wider">Withdrawal & Payout App</p>
         </div>
       </div>
 
       <div className="max-w-lg mx-auto px-4 pt-6 space-y-6">
 
         {/* Hero Banner */}
-        <div className="relative rounded-3xl overflow-hidden border border-primary/20 bg-gradient-to-br from-primary/10 via-emerald-900/20 to-[#020817] p-6">
+        <div className="relative rounded-2xl overflow-hidden border border-primary/25 bg-gradient-to-br from-[#0E1928] via-[#0A1220] to-[#050914] p-6">
           <div className="absolute top-0 right-0 w-40 h-40 bg-primary/10 rounded-full blur-3xl pointer-events-none" />
           <div className="relative">
             <div className="flex items-center gap-3 mb-4">
@@ -95,22 +95,22 @@ export default function SWalletDownloadGuidePage() {
 
         {/* Step by step guide */}
         <div>
-          <p className="text-[10px] font-black uppercase tracking-widest text-muted-foreground/50 mb-3 px-1">Step-by-step guide</p>
+          <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground mb-3 px-1">Step-by-step guide</p>
           <div className="space-y-3">
             {STEPS.map(({ num, icon: Icon, title, description, cta, tip }) => (
-              <div key={num} className="relative rounded-2xl border border-white/8 bg-white/[0.03] p-4 flex gap-4">
+              <div key={num} className="relative rounded-2xl border border-border bg-card p-4 flex gap-4">
                 {/* Step number */}
                 <div className="flex-shrink-0 w-8 h-8 rounded-full bg-primary/15 border border-primary/25 flex items-center justify-center">
-                  <span className="text-xs font-black text-primary">{num}</span>
+                  <span className="text-xs font-bold text-primary">{num}</span>
                 </div>
                 <div className="flex-1 space-y-2">
                   <div className="flex items-start gap-2">
                     <Icon className="h-4 w-4 text-primary mt-0.5 flex-shrink-0" />
-                    <h3 className="text-sm font-black text-white leading-tight">{title}</h3>
+                    <h3 className="text-sm font-bold text-foreground leading-tight">{title}</h3>
                   </div>
-                  <p className="text-xs text-muted-foreground/70 leading-relaxed">{description}</p>
+                  <p className="text-xs text-muted-foreground leading-relaxed">{description}</p>
                   {tip && (
-                    <p className="text-[10px] text-primary/60 font-bold italic">💡 {tip}</p>
+                    <p className="text-xs text-primary font-medium">{tip}</p>
                   )}
                   {cta && (
                     <a

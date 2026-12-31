@@ -13,6 +13,7 @@ import { useMemo, useState, useEffect } from 'react';
 import Link from 'next/link';
 import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
+import { Skeleton } from '@/components/ui/skeleton';
 
 const GLOBAL_RULES = [
     "No VPN, hacks, or mods allowed. Violations lead to permanent account bans.",
@@ -60,24 +61,47 @@ export default function ContestDetailPage() {
 
   const isLoading = contestLoading || regsLoading || teamLoading;
 
-  if (isLoading) return <div className="p-20 flex flex-col items-center justify-center gap-4"><Loader2 className="animate-spin h-10 w-10 text-primary" /><p className="text-[10px] font-black uppercase tracking-[0.4em] opacity-40">Syncing Battle Intelligence...</p></div>;
-  if (!contest) return <div className="text-center p-20 italic opacity-60">Arena data not found.</div>;
+  if (isLoading) {
+    return (
+      <div className="max-w-5xl mx-auto w-full space-y-5 pb-12" aria-label="Loading match details">
+        <div className="flex items-center gap-3">
+          <Skeleton className="h-10 w-10 rounded-xl" />
+          <div className="space-y-1.5">
+            <Skeleton className="h-5 w-40 rounded-md" />
+            <Skeleton className="h-3 w-24 rounded-md" />
+          </div>
+        </div>
+        <div className="rounded-2xl border border-border bg-card overflow-hidden">
+          <Skeleton className="aspect-[21/9] w-full rounded-none" />
+          <div className="p-6 grid lg:grid-cols-3 gap-6">
+            <div className="lg:col-span-2 space-y-4">
+              <Skeleton className="h-5 w-48 rounded-md" />
+              <Skeleton className="h-24 w-full rounded-xl" />
+              <Skeleton className="h-32 w-full rounded-xl" />
+            </div>
+            <Skeleton className="h-52 w-full rounded-2xl" />
+          </div>
+        </div>
+      </div>
+    );
+  }
+  if (!contest) return <div className="text-center p-16 text-muted-foreground">Match details not found.</div>;
 
   const isRegistered = userReg?.status === 'Registered';
   const isFull = contest.slotsFilled >= contest.totalSlots;
   const occupancyPercentage = Math.min(100, (contest.slotsFilled / contest.totalSlots) * 100);
 
   return (
-    <div className="max-w-4xl mx-auto space-y-6 px-1 pb-20 animate-in fade-in slide-in-from-bottom-4 duration-700">
-      <div className="flex items-center gap-4 px-2 pt-4">
-        <Button asChild variant="outline" size="icon" className="h-10 w-10 rounded-full border-white/5 bg-white/5"><Link href={isRegistered ? "/my-registrations" : "/live-contests"}><ArrowLeft className="h-5 w-5" /></Link></Button>
+    <div className="max-w-5xl mx-auto w-full space-y-5 pb-12 animate-in fade-in slide-in-from-bottom-4 duration-500">
+      <div className="flex items-center gap-3">
+        <Button asChild variant="outline" size="icon" className="h-10 w-10 rounded-xl border-border bg-card"><Link href={isRegistered ? "/my-registrations" : "/live-contests"}><ArrowLeft className="h-4 w-4" /></Link></Button>
         <div>
-            <h1 className="text-xl font-headline font-black uppercase italic tracking-tight text-white">Battle Briefing</h1>
-            <p className="text-[10px] text-muted-foreground uppercase font-black tracking-widest opacity-60">{contest.displayId || 'MT-XXXXXX'}</p>
+            <h1 className="text-xl sm:text-2xl font-headline font-bold tracking-tight text-foreground">Match Details</h1>
+            <p className="text-xs text-muted-foreground font-mono">{contest.displayId || 'MT-XXXXXX'}</p>
         </div>
       </div>
 
-      <Card className="overflow-hidden border-white/5 bg-card/40 backdrop-blur-xl rounded-[2.5rem] shadow-2xl">
+      <Card className="overflow-hidden border-border bg-card rounded-2xl shadow-2xl">
         <div className="relative aspect-[21/9] w-full">
           <Image src={contest.image} alt={contest.name} fill className="object-cover opacity-60 grayscale-[0.3]" />
           <div className="absolute inset-0 bg-gradient-to-t from-background via-background/40 to-transparent" />

@@ -64,10 +64,10 @@ export default function AdminDashboardPage() {
                           </div>
                       </div>
                       <div className="space-y-4">
-                          <div className="bg-blue-500/5 border border-blue-500/10 p-6 rounded-3xl space-y-3 hover:bg-blue-500/10 transition-colors">
-                              <ShieldCheck className="h-6 w-6 text-blue-500" />
-                              <h3 className="font-bold text-lg text-white">Anti-Fraud Link</h3>
-                              <p className="text-xs text-muted-foreground leading-relaxed italic">
+                          <div className="bg-[#0A1220] border border-border p-6 rounded-2xl space-y-3 hover:border-primary/40 transition-colors">
+                              <ShieldCheck className="h-6 w-6 text-accent" />
+                              <h3 className="font-bold text-lg text-foreground">Anti-Fraud Link</h3>
+                              <p className="text-xs text-muted-foreground leading-relaxed">
                                   Manual payment verification and automated identity checks are active. All transaction logs are immutable.
                               </p>
                           </div>

@@ -117,57 +117,56 @@ export function StatCards() {
     }, [isAdmin, isOwner, firestore]);
 
     const stats = [
-        { title: 'Warriors', value: statsData.totalUsers, icon: Users, prefix: '', ownerOnly: true, color: 'text-blue-500', bg: 'bg-blue-500/10' },
-        { title: 'Battles', value: statsData.totalContests, icon: Gamepad, prefix: '', ownerOnly: false, color: 'text-purple-500', bg: 'bg-purple-500/10' },
-        { title: 'Active Ops', value: statsData.activeContests, icon: Zap, prefix: '', ownerOnly: false, color: 'text-primary', bg: 'bg-primary/10' },
-        { title: 'Total Entries', value: statsData.totalRegistrations, icon: ListChecks, prefix: '', ownerOnly: false, color: 'text-orange-500', bg: 'bg-orange-500/10' },
-        { title: 'Pending Payouts', value: statsData.pendingWithdrawals, icon: RefreshCw, prefix: '', ownerOnly: true, color: 'text-yellow-500', bg: 'bg-yellow-500/10' },
-        { title: 'Shop Orders', value: statsData.pendingShopOrders, icon: ShoppingBag, prefix: '', ownerOnly: true, color: 'text-pink-500', bg: 'bg-pink-500/10' },
-        { title: 'Gross Revenue', value: statsData.totalRevenue, icon: Coins, prefix: '₹', ownerOnly: true, color: 'text-emerald-500', bg: 'bg-emerald-500/10' },
-        { title: 'Prizes Paid', value: statsData.totalPrizeDeclared, icon: Trophy, prefix: '₹', ownerOnly: true, color: 'text-amber-500', bg: 'bg-amber-500/10' },
+        { title: 'Players', value: statsData.totalUsers, icon: Users, prefix: '', ownerOnly: true, color: 'text-foreground', bg: 'bg-[#0A1220] border border-border' },
+        { title: 'Tournaments', value: statsData.totalContests, icon: Gamepad, prefix: '', ownerOnly: false, color: 'text-foreground', bg: 'bg-[#0A1220] border border-border' },
+        { title: 'Active Matches', value: statsData.activeContests, icon: Zap, prefix: '', ownerOnly: false, color: 'text-primary', bg: 'bg-primary/15 border border-primary/25' },
+        { title: 'Total Entries', value: statsData.totalRegistrations, icon: ListChecks, prefix: '', ownerOnly: false, color: 'text-accent', bg: 'bg-accent/15 border border-accent/25' },
+        { title: 'Pending Payouts', value: statsData.pendingWithdrawals, icon: RefreshCw, prefix: '', ownerOnly: true, color: 'text-warning', bg: 'bg-warning/15 border border-warning/25' },
+        { title: 'Shop Orders', value: statsData.pendingShopOrders, icon: ShoppingBag, prefix: '', ownerOnly: true, color: 'text-foreground', bg: 'bg-[#0A1220] border border-border' },
+        { title: 'Gross Revenue', value: statsData.totalRevenue, icon: Coins, prefix: '₹', ownerOnly: true, color: 'text-primary', bg: 'bg-primary/15 border border-primary/25' },
+        { title: 'Prizes Declared', value: statsData.totalPrizeDeclared, icon: Trophy, prefix: '₹', ownerOnly: true, color: 'text-warning', bg: 'bg-warning/15 border border-warning/25' },
     ];
 
     const filteredStats = stats.filter(s => !s.ownerOnly || isOwner);
 
     if (isLoading && statsData.totalUsers === 0) {
         return (
-            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-                {[...Array(filteredStats.length)].map((_, i) => <Skeleton key={i} className="h-32 w-full rounded-[2rem] bg-white/5" />)}
+            <div className="grid gap-3 grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
+                {[...Array(filteredStats.length)].map((_, i) => <Skeleton key={i} className="h-28 w-full rounded-2xl" />)}
             </div>
         )
     }
 
     return (
-        <div className="space-y-6">
-            <div className="flex items-center justify-between px-1">
-                <h2 className="text-[10px] font-black uppercase tracking-[0.3em] text-muted-foreground/60 flex items-center gap-3">
-                    <div className="h-1.5 w-1.5 rounded-full bg-primary animate-pulse" />
-                    Arena Vital Signs
+        <div className="space-y-4">
+            <div className="flex items-center justify-between">
+                <h2 className="text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-2">
+                    <span className="h-2 w-2 rounded-full bg-primary" />
+                    Platform Metrics
                 </h2>
                 {isSyncing && (
-                    <div className="flex items-center gap-2 text-[9px] font-black uppercase text-primary animate-pulse">
-                        <RefreshCw className="h-3 w-3 animate-spin" /> Live Sync
+                    <div className="flex items-center gap-1.5 text-xs font-semibold text-primary">
+                        <RefreshCw className="h-3.5 w-3.5 animate-spin" /> Syncing
                     </div>
                 )}
             </div>
             
-            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-                {filteredStats.map((stat, idx) => (
-                    <Card key={stat.title} className="group relative overflow-hidden border-white/5 bg-card/40 backdrop-blur-xl rounded-[2rem] animate-in fade-in zoom-in duration-500" style={{ animationDelay: `${idx * 50}ms` }}>
-                        <div className={cn("absolute top-0 left-0 w-1 h-full opacity-40", stat.color.replace('text', 'bg'))} />
-                        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2 p-6">
-                            <CardTitle className="text-[9px] uppercase font-black tracking-[0.2em] text-muted-foreground/40">{stat.title}</CardTitle>
-                            <div className={cn("p-2.5 rounded-xl transition-transform duration-500 group-hover:scale-110 group-hover:rotate-3 shadow-inner", stat.bg)}>
+            <div className="grid gap-3 grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
+                {filteredStats.map((stat) => (
+                    <Card key={stat.title} className="group border-border bg-card hover:border-primary/40 transition-colors rounded-2xl">
+                        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2 p-5">
+                            <CardTitle className="text-xs uppercase font-semibold tracking-wider text-muted-foreground">{stat.title}</CardTitle>
+                            <div className={cn("p-2 rounded-xl", stat.bg)}>
                                 <stat.icon className={cn("h-4 w-4", stat.color)} />
                             </div>
                         </CardHeader>
-                        <CardContent className="px-6 pb-6 pt-0">
-                            <div className="text-3xl font-black tracking-tight font-headline italic">
+                        <CardContent className="px-5 pb-5 pt-0">
+                            <div className="text-3xl font-bold tracking-tight font-headline text-foreground tabular-nums">
                                 {stat.prefix}{stat.value.toLocaleString()}
                             </div>
                             <div className="flex items-center gap-1.5 mt-2">
-                                <Activity className="h-2.5 w-2.5 text-primary opacity-40" />
-                                <p className="text-[8px] font-bold text-muted-foreground/30 uppercase tracking-widest">Active Data Stream</p>
+                                <Activity className="h-3 w-3 text-primary" />
+                                <p className="text-[11px] font-medium text-muted-foreground">Live data</p>
                             </div>
                         </CardContent>
                     </Card>

@@ -166,7 +166,7 @@ export default function NotFound() {
       className={`relative min-h-screen w-full flex flex-col items-center justify-center overflow-hidden transition-all duration-700 select-none ${
         rainbowMode 
           ? 'bg-gradient-to-tr from-red-950 via-purple-950 to-blue-950 text-white' 
-          : 'bg-[#020817] text-white'
+          : 'bg-[#050914] text-white'
       }`}
     >
       {/* Background Animated Blobs */}
@@ -199,6 +199,8 @@ export default function NotFound() {
             style={{
               x: mousePos.x * (15 + index * 5),
               y: mousePos.y * (15 + index * 5),
+              top: `${15 + (index * 12)}%`,
+              left: `${8 + (index * 14)}%`,
             }}
             animate={{
               y: [0, -15, 0],
@@ -209,10 +211,6 @@ export default function NotFound() {
               ease: "easeInOut"
             }}
             className="absolute text-xl sm:text-2xl opacity-25 filter blur-[0.5px]"
-            style={{
-              top: `${15 + (index * 12)}%`,
-              left: `${8 + (index * 14)}%`,
-            }}
           >
             {emoji}
           </motion.div>

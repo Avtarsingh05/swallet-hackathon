@@ -12,6 +12,8 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
 import { Loader2, Mail, Lock, Eye, EyeOff, MailCheck, MapPin, ShieldAlert, User as UserIcon, Swords, Trophy, Zap, Shield } from 'lucide-react';
+import { AppShellSkeleton } from '@/components/layout/loading-skeletons';
+import { Skeleton } from '@/components/ui/skeleton';
 import { useToast } from '@/hooks/use-toast';
 import type { BrandingSettings } from '@/lib/types';
 
@@ -259,10 +261,25 @@ export default function LoginPage() {
   };
 
   // Loading/redirect state
-  if (isUserLoading || (user && !isRegistering)) {
+  if (user && !isRegistering) {
+    return <AppShellSkeleton />;
+  }
+  if (isUserLoading) {
     return (
-      <div style={{ position: 'fixed', inset: 0, background: '#020817', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+      <div className="fixed inset-0 bg-[#050914] flex items-center justify-center p-5" aria-label="Loading SkillEra">
+        <div className="w-full max-w-sm space-y-6">
+          <div className="flex flex-col items-center gap-2.5">
+            <Skeleton className="h-14 w-14 rounded-2xl" />
+            <Skeleton className="h-7 w-32 rounded-lg" />
+            <Skeleton className="h-3 w-40 rounded-md" />
+          </div>
+          <div className="rounded-2xl border border-border bg-card p-6 space-y-4">
+            <Skeleton className="h-10 w-full rounded-xl" />
+            <Skeleton className="h-12 w-full rounded-xl" />
+            <Skeleton className="h-12 w-full rounded-xl" />
+            <Skeleton className="h-12 w-full rounded-xl" />
+          </div>
+        </div>
       </div>
     );
   }
@@ -270,7 +287,7 @@ export default function LoginPage() {
   return (
     <>
       {/* ── Fixed Background — never reflows when keyboard opens ────── */}
-      <div style={{ position: 'fixed', inset: 0, zIndex: 0, pointerEvents: 'none', background: '#020817' }}>
+      <div style={{ position: 'fixed', inset: 0, zIndex: 0, pointerEvents: 'none', background: '#050914' }}>
         <div style={{ position: 'absolute', top: '-10%', right: '-5%', width: '500px', height: '500px', borderRadius: '50%', background: 'radial-gradient(circle, rgba(34,197,94,0.18) 0%, transparent 70%)', filter: 'blur(140px)' }} />
         <div style={{ position: 'absolute', bottom: '-15%', left: '-10%', width: '400px', height: '400px', borderRadius: '50%', background: 'radial-gradient(circle, rgba(139,92,246,0.12) 0%, transparent 70%)', filter: 'blur(120px)' }} />
         <div style={{ position: 'absolute', top: '50%', left: '50%', transform: 'translate(-50%,-50%)', width: '600px', height: '300px', borderRadius: '50%', background: 'radial-gradient(circle, rgba(34,197,94,0.04) 0%, transparent 70%)', filter: 'blur(100px)' }} />

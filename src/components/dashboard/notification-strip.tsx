@@ -3,34 +3,47 @@
 import { useCollection, useFirebase, useMemoFirebase } from '@/firebase';
 import { collection } from 'firebase/firestore';
 import type { SiteAnnouncement } from '@/lib/types';
-import { Megaphone } from 'lucide-react';
+import { Megaphone, AlertTriangle } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 export function NotificationStrip() {
-    const { firestore } = useFirebase();
-    
-    const announcementsRef = useMemoFirebase(() => collection(firestore, 'notifications'), [firestore]);
-    const { data: announcements, isLoading } = useCollection<SiteAnnouncement>(announcementsRef);
+  const { firestore } = useFirebase();
 
-    const activeAnnouncement = useMemoFirebase(() => {
-        if (!announcements) return null;
-        const active = announcements.find(n => n.isActive);
-        return active || null;
-    }, [announcements]);
+  const announcementsRef = useMemoFirebase(() => collection(firestore, 'notifications'), [firestore]);
+  const { data: announcements, isLoading } = useCollection<SiteAnnouncement>(announcementsRef);
 
-    if (isLoading || !activeAnnouncement) {
-        return null;
-    }
+  const activeAnnouncement = useMemoFirebase(() => {
+    if (!announcements) return null;
+    return announcements.find((n) => n.isActive) || null;
+  }, [announcements]);
 
-    return (
-        <div className={cn(
-            'flex items-center px-3 py-1.5 rounded-lg border border-white/5 shadow-sm transition-all duration-500 animate-in fade-in slide-in-from-top-1',
-            activeAnnouncement.priority === 'important' ? 'bg-accent/10 border-accent/20 text-accent' : 'bg-white/5 text-muted-foreground'
-        )}>
-            <Megaphone className={cn("h-3 w-3 mr-2 shrink-0", activeAnnouncement.priority === 'important' ? 'text-accent' : 'text-primary')} />
-            <p className="text-[10px] sm:text-xs font-bold uppercase tracking-tight truncate">
-                {activeAnnouncement.message}
-            </p>
-        </div>
-    );
+  if (isLoading || !activeAnnouncement) {
+    return null;
+  }
+
+  const isImportant = activeAnnouncement.priority === 'important';
+
+  return (
+    <div
+      role="status"
+      className={cn(
+        'flex items-start sm:items-center gap-2.5 px-3.5 py-2.5 rounded-xl border transition-colors',
+        isImportant
+          ? 'bg-accent/10 border-accent/30 text-[#E0F2FE]'
+          : 'bg-[#0E1928] border-border text-foreground'
+      )}
+    >
+      <span
+        className={cn(
+          'flex h-6 w-6 shrink-0 items-center justify-center rounded-lg mt-0.5 sm:mt-0',
+          isImportant ? 'bg-accent/20 text-accent' : 'bg-primary/15 text-primary'
+        )}
+      >
+        {isImportant ? <AlertTriangle className="h-3.5 w-3.5" /> : <Megaphone className="h-3.5 w-3.5" />}
+      </span>
+      <p className="text-xs sm:text-[13px] font-medium leading-snug text-foreground">
+        {activeAnnouncement.message}
+      </p>
+    </div>
+  );
 }

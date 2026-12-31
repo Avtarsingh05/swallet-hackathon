@@ -69,12 +69,12 @@ export function RegisterButton({ contest, isRegistered, registrationStatus }: Re
   if (isLocked) {
     if (isRegistered && registrationStatus === 'Registered') {
         return (
-            <Button asChild size="sm" className="w-full h-7 text-[10px] font-bold">
+            <Button asChild size="sm" className="w-full h-9 text-xs font-semibold">
                 <Link href="/my-registrations">Enter Arena</Link>
             </Button>
         );
     }
-    return <Button disabled size="sm" className="w-full h-7 text-[10px] font-bold">Entry Closed</Button>;
+    return <Button disabled size="sm" className="w-full h-9 text-xs font-semibold">Entry Closed</Button>;
   }
 
   if (isRegistered) {
@@ -83,9 +83,9 @@ export function RegisterButton({ contest, isRegistered, registrationStatus }: Re
       case 'Pending Approval':
       case 'Pending Payment':
         return (
-            <Button asChild size="sm" className="w-full h-7 text-[10px] font-bold">
+            <Button asChild size="sm" className="w-full h-9 text-xs font-semibold">
                 <Link href="/my-registrations">
-                    {registrationStatus === 'Registered' ? 'View' : 'Status'}
+                    {registrationStatus === 'Registered' ? 'View Match' : 'Check Status'}
                 </Link>
             </Button>
         );
@@ -95,7 +95,7 @@ export function RegisterButton({ contest, isRegistered, registrationStatus }: Re
         break; 
       default:
         return (
-            <Button asChild size="sm" className="w-full h-7 text-[10px] font-bold">
+            <Button asChild size="sm" className="w-full h-9 text-xs font-semibold">
                 <Link href="/my-registrations">
                     Status
                 </Link>
@@ -105,7 +105,7 @@ export function RegisterButton({ contest, isRegistered, registrationStatus }: Re
   }
 
   if (isFull) {
-    return <Button disabled size="sm" className="w-full h-7 text-[10px] font-bold">Full</Button>;
+    return <Button disabled size="sm" className="w-full h-8 sm:h-9 text-[11px] sm:text-xs font-semibold rounded-lg sm:rounded-xl">Full</Button>;
   }
 
   const buttonLoading = isAppUserLoading || isLoading;
@@ -115,10 +115,10 @@ export function RegisterButton({ contest, isRegistered, registrationStatus }: Re
         onClick={handleRegistration}
         disabled={buttonLoading}
         size="sm"
-        className="w-full h-7 text-[10px] font-black uppercase tracking-tighter bg-accent text-accent-foreground hover:bg-accent/90"
+        className="w-full h-8 sm:h-9 text-[11px] sm:text-xs font-bold tracking-wide bg-primary text-primary-foreground hover:bg-[#16A34A] rounded-lg sm:rounded-xl px-2"
       >
-        {buttonLoading && <Loader2 className="mr-1.5 h-3 w-3 animate-spin" />}
-        Join Battle
+        {buttonLoading && <Loader2 className="mr-1 h-3 w-3 animate-spin" />}
+        Join Match
       </Button>
   );
 }

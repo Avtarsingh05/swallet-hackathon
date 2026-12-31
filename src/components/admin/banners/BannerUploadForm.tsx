@@ -68,7 +68,7 @@ export function BannerUploadForm() {
       setValue('youtubeUrl', url);
       const videoId = getYouTubeId(url);
       if (videoId) {
-          setPreview(`https://www.Video.com/embed/${videoId}`);
+          setPreview(`https://www.youtube.com/embed/${videoId}`);
           setFileType('Video');
       } else {
           setPreview(null);
@@ -173,7 +173,7 @@ export function BannerUploadForm() {
                                 <Input
                                     id="youtubeUrl"
                                     className="pl-9"
-                                    placeholder="https://www.Video.com/watch?v=..."
+                                    placeholder="https://www.youtube.com/watch?v=..."
                                     {...register('youtubeUrl')}
                                     onChange={handleYoutubeUrlChange}
                                 />

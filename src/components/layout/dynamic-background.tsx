@@ -3,8 +3,8 @@
 import React, { useEffect, useRef, useState } from 'react';
 
 /**
- * DynamicBackground - Canvas is sized ONCE on mount and never resizes.
- * No resize listener = zero keyboard jitter on mobile.
+ * DynamicBackground - Subtle esports navy canvas with gentle grid and brand-green particles.
+ * Sized ONCE on mount (no resize listener) to prevent Android keyboard jitter.
  */
 export function DynamicBackground() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -23,57 +23,79 @@ export function DynamicBackground() {
     const ctx = canvas.getContext('2d', { alpha: false });
     if (!ctx) return;
 
-    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (prefersReducedMotion) {
-      ctx.fillStyle = '#020817';
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-      return;
-    }
-
-    // Size the canvas ONCE — never listen to resize (causes keyboard jitter)
+    // Size once — avoids mobile keyboard layout jitter
     const W = window.screen.width;
     const H = window.screen.height;
     canvas.width = W;
     canvas.height = H;
 
+    const BG = '#050914';
+    const gridSize = 120;
+
+    const drawGrid = () => {
+      ctx.fillStyle = BG;
+      ctx.fillRect(0, 0, W, H);
+
+      // Subtle ambient radial glow at top center
+      const glow = ctx.createRadialGradient(W * 0.5, 0, 0, W * 0.5, 0, Math.max(W, H) * 0.65);
+      glow.addColorStop(0, 'rgba(34, 197, 94, 0.055)');
+      glow.addColorStop(0.5, 'rgba(10, 18, 32, 0.02)');
+      glow.addColorStop(1, 'rgba(5, 9, 20, 0)');
+      ctx.fillStyle = glow;
+      ctx.fillRect(0, 0, W, H);
+
+      ctx.strokeStyle = 'rgba(248, 250, 252, 0.018)';
+      ctx.lineWidth = 0.5;
+      ctx.beginPath();
+      for (let x = 0; x < W; x += gridSize) {
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, H);
+      }
+      for (let y = 0; y < H; y += gridSize) {
+        ctx.moveTo(0, y);
+        ctx.lineTo(W, y);
+      }
+      ctx.stroke();
+    };
+
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReducedMotion) {
+      drawGrid();
+      return;
+    }
+
     let animationFrameId: number;
 
     interface ParticleData {
-      x: number; y: number; size: number;
-      speedX: number; speedY: number; opacity: number;
+      x: number;
+      y: number;
+      size: number;
+      speedX: number;
+      speedY: number;
+      opacity: number;
     }
 
-    const count = Math.min(Math.floor((W * H) / 80000), 15);
+    const count = Math.min(Math.floor((W * H) / 90000), 14);
     const particles: ParticleData[] = Array.from({ length: count }, () => ({
       x: Math.random() * W,
       y: Math.random() * H,
-      size: Math.random() * 0.8 + 0.3,
+      size: Math.random() * 1.1 + 0.4,
       speedX: (Math.random() - 0.5) * 0.08,
       speedY: (Math.random() - 0.5) * 0.08,
-      opacity: Math.random() * 0.04 + 0.015,
+      opacity: Math.random() * 0.06 + 0.02,
     }));
 
-    const gridSize = 150;
-
     const animate = () => {
-      ctx.fillStyle = '#020817';
-      ctx.fillRect(0, 0, W, H);
+      drawGrid();
 
-      // Faint grid
-      ctx.strokeStyle = 'hsla(240, 50%, 96%, 0.012)';
-      ctx.lineWidth = 0.5;
-      ctx.beginPath();
-      for (let x = 0; x < W; x += gridSize) { ctx.moveTo(x, 0); ctx.lineTo(x, H); }
-      for (let y = 0; y < H; y += gridSize) { ctx.moveTo(0, y); ctx.lineTo(W, y); }
-      ctx.stroke();
-
-      // Particles
       for (const p of particles) {
         p.x += p.speedX;
         p.y += p.speedY;
-        if (p.x > W) p.x = 0; else if (p.x < 0) p.x = W;
-        if (p.y > H) p.y = 0; else if (p.y < 0) p.y = H;
-        ctx.fillStyle = `hsla(142, 71%, 45%, ${p.opacity})`;
+        if (p.x > W) p.x = 0;
+        else if (p.x < 0) p.x = W;
+        if (p.y > H) p.y = 0;
+        else if (p.y < 0) p.y = H;
+        ctx.fillStyle = `rgba(34, 197, 94, ${p.opacity})`;
         ctx.beginPath();
         ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
         ctx.fill();
@@ -95,7 +117,7 @@ export function DynamicBackground() {
     <canvas
       ref={canvasRef}
       className="fixed inset-0 pointer-events-none z-0"
-      style={{ background: '#020817', width: '100%', height: '100%' }}
+      style={{ background: '#050914', width: '100%', height: '100%' }}
       aria-hidden="true"
     />
   );

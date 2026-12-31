@@ -37,9 +37,9 @@ export default function DownloadPage() {
         
         <div className="container px-4 text-center max-w-4xl mx-auto">
           <AnimatedSection>
-            <div className="w-32 h-32 mx-auto bg-card border-2 border-primary/50 rounded-3xl shadow-[0_0_30px_rgba(57,255,20,0.3)] flex items-center justify-center mb-8 relative overflow-hidden group">
-              <div className="absolute inset-0 bg-gradient-to-tr from-primary/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
-              <Gamepad2 className="h-16 w-16 text-primary" />
+            <div className="w-28 h-28 mx-auto bg-card border border-primary/40 rounded-3xl shadow-[0_8px_32px_rgba(34,197,94,0.18)] flex items-center justify-center mb-7 relative overflow-hidden group">
+              <div className="absolute inset-0 bg-gradient-to-tr from-primary/15 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
+              <Gamepad2 className="h-14 w-14 text-primary" />
             </div>
             
             <h1 className="font-headline text-4xl md:text-6xl font-bold mb-4 text-white">
@@ -53,8 +53,8 @@ export default function DownloadPage() {
               <div className="flex items-center gap-2 bg-background/50 px-4 py-2 rounded-full border border-white/5">
                 <Smartphone className="h-4 w-4 text-primary" /> v2.4.0 (Latest)
               </div>
-              <div className="flex items-center gap-2 bg-background/50 px-4 py-2 rounded-full border border-white/5">
-                <Download className="h-4 w-4 text-secondary" /> 45 MB
+              <div className="flex items-center gap-2 bg-card px-4 py-2 rounded-full border border-border">
+                <Download className="h-4 w-4 text-primary" /> 45 MB
               </div>
               <div className="flex items-center gap-2 bg-background/50 px-4 py-2 rounded-full border border-white/5">
                 <ShieldCheck className="h-4 w-4 text-primary" /> Android 8.0+
@@ -93,7 +93,7 @@ export default function DownloadPage() {
               </div>
               
               <div className="glass-panel p-6 rounded-3xl relative">
-                <div className="w-10 h-10 rounded-full bg-secondary/20 text-secondary font-bold flex items-center justify-center mb-4 border border-secondary/50">2</div>
+                <div className="w-10 h-10 rounded-full bg-primary/15 text-primary font-bold flex items-center justify-center mb-4 border border-primary/30">2</div>
                 <h3 className="text-xl font-bold text-white mb-2">Allow Unknown Sources</h3>
                 <p className="text-muted-foreground">Go to Settings &gt; Security and enable "Install from Unknown Sources" if prompted.</p>
                 <div className="mt-4 bg-yellow-500/10 border border-yellow-500/20 text-yellow-500/80 text-xs p-3 rounded-xl flex gap-2 items-start">

@@ -5,44 +5,44 @@ import { Button } from "@/components/ui/button";
 
 const FEATURES = [
   {
-    icon: <Trophy className="h-8 w-8 text-primary" />,
+    icon: <Trophy className="h-6 w-6 text-primary" />,
     title: "Daily Tournaments",
-    description: "Compete every day in hundreds of tournaments across multiple game titles. Free and paid entry available.",
+    description: "Compete in structured tournaments across multiple game titles with free and paid entries.",
   },
   {
-    icon: <RefreshCw className="h-8 w-8 text-secondary" />,
+    icon: <RefreshCw className="h-6 w-6 text-primary" />,
     title: "Real-Time Updates",
-    description: "Get instant notifications for match starts, room IDs, and live score updates directly in the app.",
+    description: "Get instant notifications for match starts, Room IDs, and live score updates directly in the app.",
   },
   {
-    icon: <Wallet className="h-8 w-8 text-primary" />,
+    icon: <Wallet className="h-6 w-6 text-primary" />,
     title: "Secure Wallet System",
-    description: "Your money is 100% safe. Add funds easily using UPI, cards, or net banking with bank-grade encryption.",
+    description: "Add funds easily using UPI, cards, or net banking through trusted encrypted payment gateways.",
   },
   {
-    icon: <Zap className="h-8 w-8 text-secondary" />,
+    icon: <Zap className="h-6 w-6 text-primary" />,
     title: "Fast Withdrawals",
-    description: "No more waiting for your winnings. Withdraw your cash to your bank account or UPI instantly, 24/7.",
+    description: "Verified winnings credited swiftly so you can track and manage your rewards effortlessly.",
   },
   {
-    icon: <Headset className="h-8 w-8 text-primary" />,
+    icon: <Headset className="h-6 w-6 text-primary" />,
     title: "Live Support",
-    description: "Stuck somewhere? Our dedicated support team is available around the clock to help you with any issues.",
+    description: "Stuck somewhere? Our dedicated support team is ready to assist with registrations and disputes.",
   },
   {
-    icon: <BarChart3 className="h-8 w-8 text-secondary" />,
+    icon: <BarChart3 className="h-6 w-6 text-primary" />,
     title: "Leaderboards",
-    description: "Track your progress, see where you stand globally, and earn extra rewards for topping the charts.",
+    description: "Track your progress, compare kills and scores, and rise to the top of global standings.",
   },
   {
-    icon: <Users className="h-8 w-8 text-primary" />,
+    icon: <Users className="h-6 w-6 text-primary" />,
     title: "Community System",
-    description: "Find teammates, join squads, and interact with other passionate gamers in our thriving community.",
+    description: "Find teammates, join squads, and connect with competitive gamers across SkillEra.",
   },
   {
-    icon: <ShieldCheck className="h-8 w-8 text-secondary" />,
+    icon: <ShieldCheck className="h-6 w-6 text-primary" />,
     title: "Fair Play Environment",
-    description: "Strict anti-cheat measures and manual verification ensure that every match is fair and hackers are banned.",
+    description: "Strict anti-cheat rules and manual verification keep every match competitive and fair.",
   },
 ];
 

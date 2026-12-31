@@ -24,12 +24,12 @@ export default function ContactPage() {
                 </div>
               </div>
               <div className="flex items-center gap-4">
-                <div className="w-12 h-12 rounded-full bg-secondary/20 flex items-center justify-center">
-                  <Phone className="h-6 w-6 text-secondary" />
+                <div className="w-12 h-12 rounded-xl bg-primary/15 flex items-center justify-center">
+                  <Phone className="h-5 w-5 text-primary" />
                 </div>
                 <div>
                   <div className="text-sm text-muted-foreground">Phone (Mon-Sat, 10AM-7PM)</div>
-                  <div className="text-white font-medium">+91 XXXXXXXXXX</div>
+                  <div className="text-foreground font-medium">+91 90136 18694</div>
                 </div>
               </div>
               <div className="flex items-center gap-4">

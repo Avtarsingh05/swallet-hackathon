@@ -328,7 +328,7 @@ export function ContestForm({ contest, onFinished }: ContestFormProps) {
                 </div>
                 <div className="space-y-2">
                     <Label htmlFor="youtubeUrl">Video Live Link</Label>
-                    <Input id="youtubeUrl" {...register('youtubeUrl')} placeholder="https://Video.com/live/..." className="h-11 rounded-xl bg-white/5 border-white/10" />
+                    <Input id="youtubeUrl" {...register('youtubeUrl')} placeholder="https://youtube.com/live/..." className="h-11 rounded-xl bg-white/5 border-white/10" />
                     {errors.youtubeUrl && <p className="text-xs text-destructive font-bold">{errors.youtubeUrl.message}</p>}
                 </div>
                 <div className="space-y-2">

@@ -8,13 +8,14 @@ import { doc } from 'firebase/firestore';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import type { BrandingSettings } from '@/lib/types';
 import { Skeleton } from '@/components/ui/skeleton';
+import { Gamepad2 } from 'lucide-react';
 
 const DEFAULT_LOGO = PlaceHolderImages.find(p => p.id === 'app-logo')?.imageUrl || '';
 
-export function Logo({ className }: { className?: string }) {
+export function Logo({ className, compact = false }: { className?: string; compact?: boolean }) {
   const { user } = useUser();
   const { firestore } = useFirebase();
-  const href = user ? '/dashboard' : '/';
+  const href = user ? '/dashboard' : '/welcome';
 
   const brandingRef = useMemoFirebase(() => doc(firestore, 'settings', 'branding'), [firestore]);
   const { data: branding, isLoading } = useDoc<BrandingSettings>(brandingRef);
@@ -22,28 +23,32 @@ export function Logo({ className }: { className?: string }) {
   const logoUrl = branding?.logoUrl || DEFAULT_LOGO;
 
   return (
-    <Link href={href} className={cn("flex items-center gap-3 group transition-all duration-500", className)}>
-      <div className="relative flex items-center justify-center w-11 h-11 rounded-2xl bg-white/[0.03] border border-white/10 group-hover:border-primary/50 group-hover:bg-primary/5 group-hover:shadow-[0_0_20px_rgba(34,197,94,0.2)] transition-all overflow-hidden shadow-2xl">
+    <Link href={href} className={cn('inline-flex items-center gap-2.5 group shrink-0', className)}>
+      <div className="relative flex items-center justify-center w-9 h-9 rounded-xl bg-primary/10 border border-primary/25 group-hover:border-primary/50 group-hover:bg-primary/15 transition-all overflow-hidden shrink-0">
         {isLoading ? (
           <Skeleton className="w-full h-full bg-primary/10" />
         ) : logoUrl ? (
           <Image
             src={logoUrl}
-            alt="Skill Era Logo"
-            width={44}
-            height={44}
-            className="object-contain w-full h-full p-1.5 drop-shadow-[0_0_12px_rgba(34,197,94,0.6)] transition-transform duration-500 group-hover:scale-110"
+            alt="SkillEra Logo"
+            width={36}
+            height={36}
+            className="object-contain w-full h-full p-1 transition-transform duration-300 group-hover:scale-105"
             priority
           />
         ) : (
-          <div className="w-full h-full bg-primary/20 animate-pulse" />
+          <Gamepad2 className="w-5 h-5 text-primary" />
         )}
       </div>
-      <div className="flex flex-col">
-        <span className="text-xl font-black font-headline tracking-tighter text-primary group-hover:text-white transition-colors uppercase italic drop-shadow-sm leading-none">
-          Skill Era
+      <div className="flex flex-col leading-none">
+        <span className="text-lg font-extrabold font-headline tracking-tight text-[#F8FAFC] group-hover:text-primary transition-colors uppercase">
+          Skill<span className="text-primary">Era</span>
         </span>
-        <span className="text-[7px] font-black uppercase tracking-[0.4em] text-muted-foreground/40 mt-0.5 ml-0.5">Arena Protocol</span>
+        {!compact && (
+          <span className="text-[9px] font-semibold uppercase tracking-[0.22em] text-[#718096] mt-0.5">
+            Play. Compete. Rise.
+          </span>
+        )}
       </div>
     </Link>
   );

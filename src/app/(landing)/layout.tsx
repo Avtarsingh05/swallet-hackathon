@@ -7,12 +7,12 @@ export default function LandingLayout({
   children: React.ReactNode;
 }) {
   return (
-    <>
+    <div className="flex min-h-svh flex-col bg-[#050914] text-foreground">
       <Navbar />
-      <main className="flex-1">
+      <main className="flex-1 flex flex-col">
         {children}
       </main>
       <Footer />
-    </>
+    </div>
   );
 }

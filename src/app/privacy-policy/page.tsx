@@ -2,45 +2,75 @@
 
 import React from 'react';
 import Image from 'next/image';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { useUser } from '@/firebase';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { ShieldCheck, Database, Zap, Lock, Trash2, Mail, ExternalLink, Smartphone, History, Eye, Gavel, Scale, AlertTriangle, UserCheck, ScrollText } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { ArrowLeft, Gamepad2, ShieldCheck, Lock, Mail } from 'lucide-react';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 
 const HERO_BG = PlaceHolderImages.find(p => p.id === 'login-hero')?.imageUrl || '';
 
 export default function PrivacyPolicyPage() {
+  const router = useRouter();
+  const { user } = useUser();
+  const homeHref = user ? '/dashboard' : '/welcome';
   const lastUpdated = new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' });
 
+  const handleBack = () => {
+    if (typeof window !== 'undefined' && window.history.length > 1) {
+      router.back();
+    } else {
+      router.push(homeHref);
+    }
+  };
+
   return (
-    <div className="relative min-h-screen w-full bg-[#020817] text-white overflow-x-hidden selection:bg-primary/30 flex flex-col">
-      {/* Cinematic Background */}
-      <div className="fixed inset-0 z-0">
-        {HERO_BG && <Image src={HERO_BG} alt="Tactical Background" fill className="object-cover opacity-10 grayscale-[0.8]" priority />}
-        <div className="absolute inset-0 bg-gradient-to-b from-[#020817] via-transparent to-[#020817]" />
-        <div className="absolute inset-0 bg-grid-white/[0.01] bg-[size:40px_40px]" />
+    <div className="relative min-h-svh w-full bg-[#050914] text-foreground overflow-x-clip selection:bg-primary/30 flex flex-col">
+      {/* Sticky Top Header */}
+      <header className="sticky top-0 z-50 w-full border-b border-border bg-[#0A1220]/90 backdrop-blur-xl">
+        <div className="max-w-4xl mx-auto flex h-14 items-center justify-between gap-3 px-4">
+          <Button variant="outline" size="sm" onClick={handleBack} className="h-9 rounded-xl px-3">
+            <ArrowLeft className="h-4 w-4" />
+            <span>Back</span>
+          </Button>
+          <Link href={homeHref} className="inline-flex items-center gap-2 shrink-0">
+            <Gamepad2 className="h-5 w-5 text-primary" />
+            <span className="font-headline text-base font-extrabold uppercase tracking-tight">
+              Skill<span className="text-primary">Era</span>
+            </span>
+          </Link>
+        </div>
+      </header>
+
+      {/* Background */}
+      <div className="fixed inset-0 z-0 pointer-events-none">
+        {HERO_BG && <Image src={HERO_BG} alt="" fill className="object-cover opacity-[0.06] grayscale" priority />}
+        <div className="absolute inset-0 bg-gradient-to-b from-[#050914] via-transparent to-[#050914]" />
       </div>
 
-      <div className="relative z-10 flex flex-col items-center max-w-4xl mx-auto px-4 py-12 sm:py-20 w-full">
+      <div className="relative z-10 flex flex-col items-center max-w-4xl mx-auto px-4 py-10 sm:py-16 w-full">
         {/* Header Section */}
-        <div className="text-center space-y-4 mb-12 animate-in fade-in slide-in-from-top-4 duration-1000">
-            <div className="mx-auto w-16 h-16 rounded-2xl bg-primary/10 border border-primary/20 flex items-center justify-center mb-2 shadow-[0_0_30px_rgba(34,197,94,0.2)]">
-                <Lock className="h-8 w-8 text-primary" />
+        <div className="text-center space-y-3 mb-8 sm:mb-10">
+            <div className="mx-auto w-14 h-14 rounded-2xl bg-primary/10 border border-primary/25 flex items-center justify-center mb-2">
+                <Lock className="h-7 w-7 text-primary" />
             </div>
-            <h1 className="text-3xl sm:text-5xl font-headline font-black tracking-tighter uppercase italic text-white drop-shadow-sm">Privacy Policy</h1>
-            <p className="text-[10px] font-black uppercase tracking-[0.5em] text-primary/60">Data Security & Compliance Protocol</p>
-            <div className="inline-block px-3 py-1 rounded-full bg-white/5 border border-white/10 text-[9px] font-bold text-muted-foreground uppercase tracking-widest">
+            <h1 className="text-3xl sm:text-5xl font-headline font-bold tracking-tight text-foreground">Privacy Policy</h1>
+            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-primary">Data Security & Compliance</p>
+            <div className="inline-block px-3 py-1 rounded-full bg-card border border-border text-xs font-medium text-muted-foreground">
                 Last Updated: {lastUpdated}
             </div>
         </div>
 
         {/* Main Content Card */}
-        <Card className="w-full border-white/5 bg-card/40 backdrop-blur-3xl rounded-[2.5rem] overflow-hidden shadow-2xl animate-in fade-in slide-in-from-bottom-8 duration-1000">
-            <CardHeader className="p-8 pb-4 border-b border-white/5 bg-white/[0.02]">
-                <CardTitle className="text-sm font-black uppercase tracking-[0.2em] text-primary flex items-center gap-2">
+        <Card className="w-full border-border bg-card/90 backdrop-blur-xl rounded-2xl overflow-hidden shadow-2xl">
+            <CardHeader className="p-5 sm:p-8 pb-4 border-b border-border bg-[#0A1220]">
+                <CardTitle className="text-sm font-bold uppercase tracking-wider text-primary flex items-center gap-2">
                     <ShieldCheck className="h-4 w-4" /> Security Agreement
                 </CardTitle>
             </CardHeader>
-            <CardContent className="p-6 sm:p-10 space-y-10">
+            <CardContent className="p-5 sm:p-8 space-y-8">
                 
                 <section className="space-y-4">
                     <p className="text-sm text-muted-foreground leading-relaxed italic border-l-2 border-primary/20 pl-4 py-1">

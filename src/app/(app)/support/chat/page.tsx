@@ -9,6 +9,7 @@ import {
     Timestamp, limit, where 
 } from 'firebase/firestore';
 import type { SupportMessage, AppUser } from '@/lib/types';
+import { ChatSkeleton } from '@/components/layout/loading-skeletons';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { 
@@ -155,9 +156,13 @@ export default function SupportChatPage() {
 
     if (isEstablishing) {
         return (
-            <div className="flex h-[80vh] flex-col items-center justify-center gap-4">
-                <Loader2 className="h-10 w-10 animate-spin text-primary" />
-                <p className="text-[10px] font-black uppercase tracking-[0.4em] opacity-40">Establishing Support Uplink...</p>
+            <div className="flex flex-col h-[calc(100svh-11rem)] max-w-2xl md:max-w-full mx-auto rounded-2xl border border-border bg-card overflow-hidden">
+                <div className="p-4 border-b border-border bg-[#0A1220]">
+                    <div className="h-5 w-36 rounded-md se-skeleton" />
+                </div>
+                <div className="flex-1 flex flex-col justify-end">
+                    <ChatSkeleton />
+                </div>
             </div>
         );
     }

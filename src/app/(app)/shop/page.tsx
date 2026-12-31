@@ -109,53 +109,52 @@ export default function ShopPage() {
   const isLoading = itemsLoading || userLoading;
 
   return (
-    <div className="space-y-4 max-w-5xl md:max-w-full mx-auto px-1.5 pb-10 animate-in fade-in slide-in-from-bottom-4 duration-700">
-      <div className="flex justify-between items-center px-2 pt-4">
-        <div className="space-y-0.5">
-            <h1 className="text-2xl font-headline font-black uppercase italic tracking-tight text-white">Skill Shop</h1>
-            <p className="text-[10px] text-muted-foreground uppercase font-bold tracking-widest opacity-60">Trading Post</p>
+    <div className="space-y-5 w-full animate-in fade-in slide-in-from-bottom-3 duration-500">
+      <div className="flex flex-wrap justify-between items-center gap-3">
+        <div className="space-y-1">
+            <h1 className="font-headline text-2xl sm:text-3xl font-bold tracking-tight text-foreground">Skill Shop</h1>
+            <p className="text-sm text-muted-foreground">Redeem your credits for rewards and items</p>
         </div>
         
-        <div className="bg-primary/10 backdrop-blur-xl border border-primary/20 px-3 py-1.5 rounded-xl flex items-center gap-2 shadow-lg">
-            <Wallet className="h-3.5 w-3.5 text-primary" />
-            <span className="text-sm font-black text-primary italic">₹{(appUser?.walletBalance || 0).toLocaleString()}</span>
+        <div className="bg-primary/10 border border-primary/25 px-3.5 py-2 rounded-xl flex items-center gap-2 shrink-0">
+            <Wallet className="h-4 w-4 text-primary" />
+            <span className="text-sm font-bold text-foreground tabular-nums">₹{(appUser?.walletBalance || 0).toLocaleString()}</span>
         </div>
       </div>
 
       <Tabs defaultValue="browse" className="w-full">
-        <TabsList className="grid w-full max-w-md grid-cols-2 bg-white/5 border border-white/10 p-1 rounded-2xl h-12 mx-2">
-            <TabsTrigger value="browse" className="rounded-xl font-black text-[10px] uppercase tracking-widest data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
+        <TabsList className="grid w-full max-w-md grid-cols-2 bg-card border border-border p-1 rounded-xl h-11">
+            <TabsTrigger value="browse" className="rounded-lg font-semibold text-xs data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
                 <ShoppingCart className="h-3.5 w-3.5 mr-2" /> Browse Items
             </TabsTrigger>
-            <TabsTrigger value="orders" className="rounded-xl font-black text-[10px] uppercase tracking-widest data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
-                <Package className="h-3.5 w-3.5 mr-2" /> Order Log
+            <TabsTrigger value="orders" className="rounded-lg font-semibold text-xs data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
+                <Package className="h-3.5 w-3.5 mr-2" /> My Orders
             </TabsTrigger>
         </TabsList>
 
         <TabsContent value="browse" className="pt-4">
             {isLoading ? (
-                <div className="grid grid-cols-2 gap-3 px-2">
-                    {[...Array(4)].map((_, i) => <Skeleton key={i} className="aspect-[16/10] w-full rounded-2xl bg-white/5" />)}
+                <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-2.5 sm:gap-4">
+                    {[...Array(4)].map((_, i) => <Skeleton key={i} className="h-56 sm:h-64 w-full rounded-2xl" />)}
                 </div>
             ) : items && items.length > 0 ? (
-                <div className="grid grid-cols-2 gap-3 px-2">
+                <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-2.5 sm:gap-4">
                     {items.map((item) => (
-                        <Card key={item.id} className="flex flex-col overflow-hidden h-full border-white/5 bg-card/40 backdrop-blur-xl group transition-all duration-500 hover:border-primary/30 rounded-2xl shadow-xl">
-                            <div className="relative aspect-[16/10] w-full bg-black/40 overflow-hidden border-b border-white/5">
-                                <Image src={item.imageUrl} alt={item.name} fill className="object-contain p-3 transition-transform duration-700 group-hover:scale-110" />
-                                <div className="absolute inset-0 bg-gradient-to-t from-background/60 via-transparent to-transparent opacity-40" />
+                        <Card key={item.id} className="flex flex-col overflow-hidden h-full border-border bg-card hover:border-primary/40 transition-colors rounded-2xl group">
+                            <div className="relative aspect-[16/10] w-full bg-[#0A1220] overflow-hidden border-b border-border">
+                                <Image src={item.imageUrl} alt={item.name} fill sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw" className="object-contain p-4 transition-transform duration-300 group-hover:scale-105" />
                             </div>
-                            <CardHeader className="p-3 pb-1 space-y-0.5">
-                                <CardTitle className="text-xs font-black uppercase truncate group-hover:text-primary transition-colors tracking-tight text-white/90">{item.name}</CardTitle>
-                                <div className="text-sm font-black text-primary italic drop-shadow-sm">₹{item.price}</div>
+                            <CardHeader className="p-2.5 sm:p-4 pb-1 space-y-0.5">
+                                <CardTitle className="text-xs sm:text-sm font-bold line-clamp-1 text-foreground">{item.name}</CardTitle>
+                                <div className="text-sm sm:text-base font-bold text-primary tabular-nums">₹{item.price}</div>
                             </CardHeader>
-                            <CardContent className="p-3 pt-1 flex-grow">
-                                <p className="text-[9px] text-muted-foreground line-clamp-2 leading-relaxed italic opacity-60">
+                            <CardContent className="p-2.5 sm:p-4 pt-0.5 sm:pt-1 flex-grow">
+                                <p className="text-[11px] sm:text-xs text-muted-foreground line-clamp-2 leading-snug sm:leading-relaxed">
                                     {item.description}
                                 </p>
                             </CardContent>
-                            <CardFooter className="p-3 pt-0">
-                                <Button className="w-full h-9 text-[10px] font-black uppercase tracking-widest rounded-xl shadow-lg transition-all active:scale-95" onClick={() => handleOpenPurchase(item)}>
+                            <CardFooter className="p-2.5 sm:p-4 pt-0">
+                                <Button variant="neon" className="w-full h-8 sm:h-9 text-[11px] sm:text-xs font-bold rounded-lg sm:rounded-xl" onClick={() => handleOpenPurchase(item)}>
                                     Buy Now
                                 </Button>
                             </CardFooter>
@@ -163,38 +162,41 @@ export default function ShopPage() {
                     ))}
                 </div>
             ) : (
-                <div className="mx-2 py-32 rounded-[2.5rem] border-2 border-dashed border-white/10 bg-card/20 text-center px-8">
-                    <Package className="h-10 w-10 text-muted-foreground/20 mx-auto mb-4" />
-                    <p className="text-sm font-black text-muted-foreground uppercase tracking-widest">Inventory Depleted</p>
-                    <p className="text-[10px] text-muted-foreground/40 uppercase font-bold mt-2">Check back soon for restock</p>
+                <div className="py-20 rounded-2xl border border-dashed border-border bg-card/50 text-center px-6 flex flex-col items-center gap-2">
+                    <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#0A1220] border border-border mb-1">
+                      <Package className="h-6 w-6 text-muted-foreground" />
+                    </div>
+                    <p className="text-base font-bold text-foreground">No items in stock</p>
+                    <p className="text-sm text-muted-foreground">Check back soon for new rewards and gear.</p>
                 </div>
             )}
         </TabsContent>
 
         <TabsContent value="orders" className="pt-4">
             {ordersLoading ? (
-                <div className="grid grid-cols-2 gap-3 px-2">
-                    {[...Array(2)].map((_, i) => <Skeleton key={i} className="h-24 w-full rounded-2xl bg-white/5" />)}
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                    {[...Array(3)].map((_, i) => <Skeleton key={i} className="h-24 w-full rounded-2xl" />)}
                 </div>
             ) : (
-                <div className="grid grid-cols-2 gap-3 px-2">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                     {orders?.map((order) => (
-                        <Card key={order.id} className="border-white/5 bg-card/40 backdrop-blur-xl rounded-2xl p-3 flex flex-col justify-between shadow-lg">
-                            <div className="min-w-0 space-y-1">
-                                <p className="font-black text-[10px] uppercase truncate text-white/90">{order.itemName}</p>
-                                <p className="text-xs text-primary font-black italic">₹{order.itemPrice}</p>
+                        <Card key={order.id} className="border-border bg-card rounded-2xl p-4 flex flex-col justify-between gap-3">
+                            <div className="min-w-0 space-y-0.5">
+                                <p className="font-bold text-sm truncate text-foreground">{order.itemName}</p>
+                                <p className="text-sm text-primary font-bold tabular-nums">₹{order.itemPrice}</p>
                             </div>
-                            <div className="flex justify-between items-end mt-3">
-                                <Badge variant={order.status === 'completed' ? 'default' : 'secondary'} className="text-[8px] font-black uppercase h-5 px-2 rounded-lg border-none shadow-inner">
+                            <div className="flex justify-between items-center pt-2 border-t border-border">
+                                <Badge variant={order.status === 'completed' ? 'success' : 'warning'} className="text-[11px] capitalize">
                                     {order.status}
                                 </Badge>
-                                <span className="text-[8px] font-bold text-muted-foreground/40 uppercase">Log: {order.id.substring(0,6)}</span>
+                                <span className="text-xs text-muted-foreground font-mono">#{order.id.substring(0,6)}</span>
                             </div>
                         </Card>
                     ))}
                     {(!orders || orders.length === 0) && (
-                        <div className="col-span-2 py-32 text-center border-2 border-dashed rounded-[2.5rem] border-white/10 bg-card/20 px-8">
-                            <p className="text-xs font-black text-muted-foreground/40 uppercase tracking-widest italic">No Purchase History</p>
+                        <div className="col-span-full py-20 text-center border border-dashed rounded-2xl border-border bg-card/50 px-6">
+                            <p className="text-sm font-semibold text-foreground">No orders yet</p>
+                            <p className="text-xs text-muted-foreground mt-1">Your purchased items will appear here.</p>
                         </div>
                     )}
                 </div>
@@ -203,45 +205,45 @@ export default function ShopPage() {
       </Tabs>
 
       <Dialog open={!!buyingItem} onOpenChange={(open) => !open && setBuyingItem(null)}>
-          <DialogContent className="max-w-[95vw] sm:max-w-xs bg-background/95 backdrop-blur-3xl border-white/10 rounded-[2rem] p-6 shadow-2xl">
-              <DialogHeader className="text-center">
-                  <DialogTitle className="text-xl font-headline font-black uppercase italic tracking-tight text-white">Secure Order</DialogTitle>
-                  <DialogDescription className="text-[10px] uppercase font-bold tracking-widest text-primary mt-1">
-                      {buyingItem?.name} | Total: ₹{buyingItem?.price}
+          <DialogContent className="w-[calc(100vw-2rem)] max-w-sm bg-[#121F30] border-border rounded-2xl p-6 shadow-2xl">
+              <DialogHeader className="text-left">
+                  <DialogTitle className="text-xl font-headline font-bold text-foreground">Confirm Order</DialogTitle>
+                  <DialogDescription className="text-xs text-primary font-semibold mt-1">
+                      {buyingItem?.name} · ₹{buyingItem?.price}
                   </DialogDescription>
               </DialogHeader>
               
               {buyingItem && (
-                  <form onSubmit={handleSubmit(handleConfirmPurchase)} className="space-y-5 pt-4">
-                      <div className="space-y-4">
+                  <form onSubmit={handleSubmit(handleConfirmPurchase)} className="space-y-4 pt-2">
+                      <div className="space-y-3">
                         {buyingItem.requiredDetails?.includes('playerId') && (
                             <div className="space-y-1.5">
-                                <Label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground ml-1">Warrior ID / UID</Label>
-                                <Input {...register('playerId')} required placeholder="Enter In-Game ID" className="h-12 bg-white/5 border-white/10 text-sm font-bold rounded-xl focus:bg-white/10" />
+                                <Label className="text-xs font-semibold text-foreground">In-Game ID / UID</Label>
+                                <Input {...register('playerId')} required placeholder="Enter In-Game ID" />
                             </div>
                         )}
                         {buyingItem.requiredDetails?.includes('address') && (
                             <div className="space-y-1.5">
-                                <Label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground ml-1">Delivery Uplink (Address)</Label>
-                                <Textarea {...register('address')} required placeholder="Enter full details for delivery" className="bg-white/5 border-white/10 text-sm rounded-xl focus:bg-white/10 min-h-[80px] italic" />
+                                <Label className="text-xs font-semibold text-foreground">Delivery Address</Label>
+                                <Textarea {...register('address')} required placeholder="Enter full delivery details" className="bg-[#0A1220] border-border text-sm rounded-xl min-h-[84px]" />
                             </div>
                         )}
                       </div>
 
-                      <div className="p-4 rounded-2xl bg-primary/5 border border-primary/10 space-y-2">
-                          <div className="flex justify-between items-center">
-                              <span className="text-[9px] font-black text-muted-foreground uppercase">Available Wallet</span>
-                              <span className="text-xs font-black text-white">₹{(appUser?.walletBalance || 0).toLocaleString()}</span>
+                      <div className="p-3.5 rounded-xl bg-[#0A1220] border border-border space-y-2">
+                          <div className="flex justify-between items-center text-xs">
+                              <span className="text-muted-foreground">Wallet Balance</span>
+                              <span className="font-bold text-foreground tabular-nums">₹{(appUser?.walletBalance || 0).toLocaleString()}</span>
                           </div>
-                          <div className="h-px bg-white/5 w-full" />
-                          <div className="flex justify-between items-center">
-                              <span className="text-[9px] font-black text-primary uppercase">Order Cost</span>
-                              <span className="text-xs font-black text-primary">₹{buyingItem.price}</span>
+                          <div className="h-px bg-border w-full" />
+                          <div className="flex justify-between items-center text-xs">
+                              <span className="text-primary font-semibold">Order Total</span>
+                              <span className="font-bold text-primary tabular-nums">₹{buyingItem.price}</span>
                           </div>
                       </div>
 
-                      <Button type="submit" className="w-full h-14 rounded-2xl font-black uppercase text-sm tracking-widest shadow-xl shadow-primary/20 transition-all active:scale-95" disabled={isSubmittingOrder}>
-                          {isSubmittingOrder ? <Loader2 className="h-5 w-5 animate-spin mr-2" /> : 'Authorize Purchase'}
+                      <Button type="submit" variant="neon" className="w-full h-11 rounded-xl font-bold text-sm" disabled={isSubmittingOrder}>
+                          {isSubmittingOrder ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : 'Confirm Purchase'}
                       </Button>
                   </form>
               )}

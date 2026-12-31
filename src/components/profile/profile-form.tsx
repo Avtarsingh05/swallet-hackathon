@@ -178,20 +178,20 @@ export function ProfileForm({ appUser }: { appUser: AppUser }) {
                   </Badge>
                 ) : (
                   <div className="flex flex-col items-center gap-2 w-full">
-                    <div className="flex items-center gap-2">
-                      <Badge variant="outline" className="h-5 px-2 text-[10px] font-medium border-orange-500/40 text-orange-500 bg-orange-500/10">
+                    <div className="flex items-center gap-2 flex-wrap justify-center">
+                      <Badge variant="warning" className="text-[11px] font-semibold">
                         Email unverified
                       </Badge>
-                      <Button size="sm" onClick={handleVerifyEmail} disabled={isSendingVerification} className="h-5 px-2 text-[10px] rounded-full">
-                        {isSendingVerification ? <Loader2 className="h-2.5 w-2.5 animate-spin" /> : 'Send link'}
+                      <Button size="sm" onClick={handleVerifyEmail} disabled={isSendingVerification} className="h-7 px-3 text-xs rounded-full">
+                        {isSendingVerification ? <Loader2 className="h-3 w-3 animate-spin" /> : 'Send link'}
                       </Button>
-                      <Button variant="ghost" size="icon" onClick={handleReloadStatus} disabled={isReloading} className="h-5 w-5 rounded-full">
-                        <RefreshCw className={cn("h-2.5 w-2.5", isReloading && "animate-spin")} />
+                      <Button variant="outline" size="icon" onClick={handleReloadStatus} disabled={isReloading} className="h-7 w-7 rounded-full" aria-label="Refresh verification status">
+                        <RefreshCw className={cn("h-3 w-3", isReloading && "animate-spin")} />
                       </Button>
                     </div>
-                    <div className="p-2.5 rounded-xl bg-orange-500/5 border border-orange-500/15 flex items-start gap-2 max-w-xs w-full text-left">
-                      <AlertTriangle className="h-3.5 w-3.5 text-orange-500 shrink-0 mt-px" />
-                      <p className="text-xs text-orange-400/80 leading-snug">Unverified accounts cannot be recovered if access is lost.</p>
+                    <div className="p-3 rounded-xl bg-warning/10 border border-warning/25 flex items-start gap-2 max-w-xs w-full text-left">
+                      <AlertTriangle className="h-4 w-4 text-warning shrink-0 mt-0.5" />
+                      <p className="text-xs text-[#FCD34D] leading-snug">Unverified accounts cannot be recovered if access is lost.</p>
                     </div>
                   </div>
                 )}
@@ -202,68 +202,68 @@ export function ProfileForm({ appUser }: { appUser: AppUser }) {
 
         {/* Form */}
         <form onSubmit={form.handleSubmit(onSubmit)}>
-          <CardContent className="grid gap-3 p-5 pt-0">
-            <div className="grid gap-3 sm:grid-cols-2">
+          <CardContent className="grid gap-4 p-5 pt-0">
+            <div className="grid gap-4 sm:grid-cols-2">
               <div className="space-y-1.5">
-                <Label className="text-xs text-muted-foreground/60 ml-0.5">Full name</Label>
+                <Label className="text-xs font-medium text-muted-foreground ml-0.5">Full name</Label>
                 <div className="relative">
-                  <User className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground/40" />
-                  <Input {...form.register('name')} className="pl-9 h-10 bg-white/[0.03] border-white/8 rounded-xl text-sm" />
+                  <User className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-[#718096]" />
+                  <Input {...form.register('name')} className="pl-10 h-11 rounded-xl text-sm" />
                 </div>
                 {form.formState.errors.name && (
-                  <p className="text-xs text-destructive ml-0.5">{form.formState.errors.name.message}</p>
+                  <p className="text-xs text-[#FCA5A5] ml-0.5">{form.formState.errors.name.message}</p>
                 )}
               </div>
               <div className="space-y-1.5">
-                <Label className="text-xs text-muted-foreground/60 ml-0.5">WhatsApp number</Label>
+                <Label className="text-xs font-medium text-muted-foreground ml-0.5">WhatsApp number</Label>
                 <div className="relative">
-                  <Smartphone className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground/40" />
-                  <Input {...form.register('phone')} className="pl-9 h-10 bg-white/[0.03] border-white/8 rounded-xl text-sm font-mono" />
+                  <Smartphone className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-[#718096]" />
+                  <Input {...form.register('phone')} className="pl-10 h-11 rounded-xl text-sm font-mono" />
                 </div>
                 {form.formState.errors.phone && (
-                  <p className="text-xs text-destructive ml-0.5">{form.formState.errors.phone.message}</p>
+                  <p className="text-xs text-[#FCA5A5] ml-0.5">{form.formState.errors.phone.message}</p>
                 )}
               </div>
             </div>
 
             <div className="space-y-1.5">
-              <Label className="text-xs text-muted-foreground/60 ml-0.5">UPI ID <span className="text-muted-foreground/30 font-normal">(for withdrawals)</span></Label>
+              <Label className="text-xs font-medium text-muted-foreground ml-0.5">UPI ID <span className="text-[#718096] font-normal">(for withdrawals)</span></Label>
               <div className="relative">
-                <CreditCard className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground/40" />
-                <Input {...form.register('upiId')} placeholder="yourname@bank" className="pl-9 h-10 bg-white/[0.03] border-white/8 rounded-xl text-sm font-mono" />
+                <CreditCard className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-[#718096]" />
+                <Input {...form.register('upiId')} placeholder="yourname@bank" className="pl-10 h-11 rounded-xl text-sm font-mono" />
               </div>
             </div>
 
-            <div className="grid gap-3 sm:grid-cols-2">
+            <div className="grid gap-4 sm:grid-cols-2">
               <div className="space-y-1.5">
-                <Label className="text-xs text-muted-foreground/60 ml-0.5">College / School</Label>
+                <Label className="text-xs font-medium text-muted-foreground ml-0.5">College / School</Label>
                 <div className="relative">
-                  <School className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground/40" />
-                  <Input {...form.register('college')} className="pl-9 h-10 bg-white/[0.03] border-white/8 rounded-xl text-sm" />
+                  <School className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-[#718096]" />
+                  <Input {...form.register('college')} className="pl-10 h-11 rounded-xl text-sm" />
                 </div>
               </div>
               <div className="space-y-1.5">
-                <Label className="text-xs text-muted-foreground/60 ml-0.5">City</Label>
+                <Label className="text-xs font-medium text-muted-foreground ml-0.5">City</Label>
                 <div className="relative">
-                  <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground/40" />
-                  <Input {...form.register('city')} className="pl-9 h-10 bg-white/[0.03] border-white/8 rounded-xl text-sm" />
+                  <MapPin className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-[#718096]" />
+                  <Input {...form.register('city')} className="pl-10 h-11 rounded-xl text-sm" />
                 </div>
               </div>
             </div>
           </CardContent>
 
-          <CardFooter className="p-5 pt-0 flex flex-col gap-2">
-            <Button type="submit" disabled={isSubmitting} className="w-full h-10 text-sm font-semibold rounded-xl transition-all active:scale-95">
+          <CardFooter className="p-5 pt-0 flex flex-col gap-2.5">
+            <Button type="submit" variant="neon" disabled={isSubmitting} className="w-full h-11 text-sm font-bold rounded-xl">
               {isSubmitting ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Saving...</> : 'Save changes'}
             </Button>
             <div className="flex gap-2 w-full">
               {isEmailUser && (
-                <Button type="button" variant="outline" onClick={handleResetPassword} disabled={isResettingPassword} className="flex-1 h-9 text-xs font-medium border-white/8 bg-white/[0.02] rounded-lg">
+                <Button type="button" variant="outline" onClick={handleResetPassword} disabled={isResettingPassword} className="flex-1 h-10 text-xs font-semibold rounded-xl">
                   {isResettingPassword ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : 'Reset password'}
                 </Button>
               )}
               {!isAdminLoading && isAdmin && (
-                <Button variant="secondary" type="button" onClick={() => router.push('/yo-admin-avtar')} className="flex-1 h-9 text-xs font-medium rounded-lg bg-primary/10 text-primary border border-primary/20">
+                <Button variant="secondary" type="button" onClick={() => router.push('/yo-admin-avtar')} className="flex-1 h-10 text-xs font-semibold rounded-xl bg-primary/10 text-primary border border-primary/25 hover:bg-primary/20">
                   Admin panel
                 </Button>
               )}
@@ -276,7 +276,7 @@ export function ProfileForm({ appUser }: { appUser: AppUser }) {
       <Button
         variant="ghost"
         onClick={() => auth.signOut()}
-        className="w-full h-10 text-sm font-medium text-muted-foreground/40 hover:text-destructive hover:bg-destructive/8 rounded-xl transition-colors"
+        className="w-full h-11 text-sm font-semibold text-[#FCA5A5] hover:text-[#FCA5A5] hover:bg-destructive/15 rounded-xl transition-colors"
       >
         <LogOut className="mr-2 h-4 w-4" /> Sign out
       </Button>

@@ -6,31 +6,28 @@ import Link from "next/link";
 const TOURNAMENT_TIERS = [
   {
     name: "Basic Tournaments",
-    icon: <Swords className="h-8 w-8 text-blue-400" />,
-    description: "Perfect for beginners. Free entry with small prize pools.",
+    icon: <Swords className="h-7 w-7 text-foreground" />,
+    description: "Ideal for newcomers. Free entry matches with starter prize pools.",
     entryFee: "Free",
     prizePool: "₹500 - ₹2,000",
-    color: "from-blue-500/20 to-blue-900/20",
-    border: "border-blue-500/30",
+    border: "border-border hover:border-primary/40",
   },
   {
     name: "Pro Tournaments",
-    icon: <Trophy className="h-8 w-8 text-primary" />,
-    description: "For experienced players. High stakes and big rewards.",
+    icon: <Trophy className="h-7 w-7 text-primary" />,
+    description: "For experienced players. Competitive lobbies and bigger rewards.",
     entryFee: "₹50 - ₹200",
     prizePool: "₹5,000 - ₹20,000",
-    color: "from-primary/20 to-green-900/20",
     border: "border-primary/50",
     popular: true,
   },
   {
     name: "Premium Tournaments",
-    icon: <Crown className="h-8 w-8 text-secondary" />,
-    description: "Elite competition. Massive prize pools and leaderboards.",
+    icon: <Crown className="h-7 w-7 text-accent" />,
+    description: "Elite competition. High-stakes prize pools and featured standings.",
     entryFee: "₹500+",
     prizePool: "₹50,000+",
-    color: "from-secondary/20 to-yellow-900/20",
-    border: "border-secondary/50",
+    border: "border-accent/40",
   },
 ];
 
@@ -80,9 +77,9 @@ export default function TournamentsPage() {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
             {TOURNAMENT_TIERS.map((tier, idx) => (
               <AnimatedSection key={tier.name} delay={idx * 0.1}>
-                <div className={`p-8 rounded-3xl glass-panel bg-gradient-to-b ${tier.color} border ${tier.border} relative h-full flex flex-col`}>
+                <div className={`p-7 rounded-2xl bg-card border ${tier.border} relative h-full flex flex-col transition-colors`}>
                   {tier.popular && (
-                    <div className="absolute top-0 right-0 bg-primary text-black font-bold text-xs px-3 py-1 rounded-bl-xl rounded-tr-3xl flex items-center gap-1">
+                    <div className="absolute top-0 right-0 bg-primary text-primary-foreground font-bold text-[11px] px-3 py-1 rounded-bl-xl rounded-tr-2xl flex items-center gap-1">
                       <Flame className="h-3 w-3" /> MOST POPULAR
                     </div>
                   )}

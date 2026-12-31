@@ -264,118 +264,120 @@ export default function WalletPage() {
   );
 
   return (
-    <div className="space-y-4 max-w-5xl md:max-w-full mx-auto pb-10 px-1">
-      <div className="space-y-0.5 px-1">
-        <h1 className="text-2xl font-bold tracking-tight text-white">Wallet</h1>
-        <p className="text-xs text-muted-foreground/50">Manage your balance</p>
+    <div className="space-y-5 w-full pb-6 animate-in fade-in slide-in-from-bottom-3 duration-500">
+      <div className="space-y-1">
+        <h1 className="font-headline text-2xl sm:text-3xl font-bold tracking-tight text-foreground">Wallet</h1>
+        <p className="text-sm text-muted-foreground">Manage your balance, credits, and transactions</p>
       </div>
 
-      {/* SWallet Download Banner */}
-      <Link href="/wallet/get-swallet" className="block mx-1">
-        <div className="flex items-center justify-between gap-3 p-4 rounded-2xl bg-gradient-to-r from-primary/15 via-emerald-900/20 to-primary/5 border border-primary/25 hover:border-primary/40 transition-colors active:scale-[0.98] transition-transform">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-primary/20 border border-primary/30 flex items-center justify-center flex-shrink-0">
-              <Smartphone className="h-5 w-5 text-primary" />
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-5 items-start">
+        {/* Left Column: Balance + SWallet Promo + Recent Transactions */}
+        <div className="lg:col-span-5 space-y-4">
+          {/* SWallet Download Banner */}
+          <Link href="/wallet/get-swallet" className="block group">
+            <div className="flex items-center justify-between gap-3 p-4 rounded-2xl bg-gradient-to-r from-primary/15 via-card to-card border border-primary/25 hover:border-primary/50 transition-colors">
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="w-10 h-10 rounded-xl bg-primary/15 border border-primary/25 flex items-center justify-center shrink-0">
+                  <Smartphone className="h-5 w-5 text-primary" />
+                </div>
+                <div className="min-w-0">
+                  <p className="text-sm font-bold text-foreground leading-tight">Get SWallet App</p>
+                  <p className="text-xs text-muted-foreground truncate">Withdrawals processed via SWallet</p>
+                </div>
+              </div>
+              <span className="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-primary text-primary-foreground text-xs font-bold">
+                <Download className="h-3.5 w-3.5" />
+                Open
+              </span>
             </div>
-            <div>
-              <p className="text-xs font-black text-white uppercase tracking-wide leading-tight">Get SWallet App</p>
-              <p className="text-[10px] text-muted-foreground/60 font-medium">Withdrawals processed via SWallet</p>
-            </div>
-          </div>
-          <div className="flex-shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-primary text-black text-[10px] font-black uppercase tracking-widest">
-            <Download className="h-3 w-3" />
-            Download
-          </div>
+          </Link>
+
+          <Card className="border-primary/30 bg-gradient-to-br from-primary/15 via-card to-card rounded-2xl overflow-hidden">
+            <CardContent className="p-5 flex items-center justify-between gap-4">
+              <div className="flex items-center gap-3.5">
+                <div className="bg-primary/15 p-3 rounded-xl border border-primary/25">
+                  <Wallet className="h-5 w-5 text-primary" />
+                </div>
+                <div>
+                  <p className="text-xs text-muted-foreground font-medium">Available Balance</p>
+                  {userLoading ? <Skeleton className="h-8 w-24 mt-1" /> : <p className="font-headline text-3xl font-bold text-foreground tabular-nums">₹{(appUser?.walletBalance || 0).toLocaleString()}</p>}
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card className="border-border bg-card rounded-2xl overflow-hidden">
+            <CardHeader className="p-5 pb-2 flex flex-row items-center justify-between">
+              <CardTitle className="text-sm font-bold text-foreground">Recent Transactions</CardTitle>
+              <Link href="/wallet/history" className="text-xs font-semibold text-primary hover:underline">View all</Link>
+            </CardHeader>
+            <CardContent className="p-5 pt-2">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-2.5">
+                {topups?.slice(0, 4).map((req) => (
+                  <div key={req.id} className="p-3.5 border border-border rounded-xl bg-[#0A1220] flex items-center justify-between gap-2">
+                    <div className="min-w-0">
+                      <p className="font-bold text-sm text-foreground tabular-nums">₹{req.amount}</p>
+                      <p className="text-xs text-muted-foreground">{req.requestedAt ? format(req.requestedAt.toDate(), 'MMM d, yyyy') : 'Just now'}</p>
+                    </div>
+                    <Badge variant={req.status === 'success' ? 'success' : req.status === 'failed' ? 'destructive' : 'warning'} className="text-[11px] capitalize shrink-0">
+                      {req.status}
+                    </Badge>
+                  </div>
+                ))}
+              </div>
+            </CardContent>
+          </Card>
         </div>
-      </Link>
 
-      <Card className="border-primary/20 bg-primary/5 rounded-2xl overflow-hidden">
-        <CardContent className="p-5 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <div className="bg-primary/20 p-2.5 rounded-xl border border-primary/20">
-              <Wallet className="h-5 w-5 text-primary" />
-            </div>
-            <div>
-              <p className="text-xs text-muted-foreground/50 font-medium">Available Balance</p>
-              {userLoading ? <Skeleton className="h-7 w-24" /> : <p className="text-3xl font-bold text-primary">₹{(appUser?.walletBalance || 0).toLocaleString()}</p>}
-            </div>
-          </div>
-          {/* Withdraw option removed from SkillEra client */}
-        </CardContent>
-      </Card>
-
-      <div className="grid gap-4">
-        <Card className="border-white/5 bg-card/40 rounded-2xl overflow-hidden shadow-lg">
+        {/* Right Column: Add Credits Form */}
+        <Card className="lg:col-span-7 border-border bg-card rounded-2xl overflow-hidden">
           <CardHeader className="p-5 pb-2 flex flex-row items-center justify-between">
-            <CardTitle className="text-sm font-semibold text-white">Add Credits</CardTitle>
+            <CardTitle className="text-base font-bold text-foreground">Add Credits</CardTitle>
             {!gatewayLoading && activeGateway && (
-              <span className="flex items-center gap-1 text-xs text-muted-foreground/50 border border-white/8 rounded-full px-2.5 py-0.5">
-                <Zap className="h-3 w-3 text-primary" />
+              <span className="flex items-center gap-1.5 text-xs text-primary border border-primary/25 bg-primary/10 rounded-full px-3 py-0.5 font-semibold">
+                <Zap className="h-3 w-3" />
                 {activeGateway === 'cashfree' ? 'Cashfree' : 'Razorpay'}
               </span>
             )}
           </CardHeader>
-          <CardContent className="p-5 pt-2">
-            <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
-              <div className="space-y-4">
-                <div className="space-y-2">
-                  <div className="grid grid-cols-3 gap-1.5">
-                    {[100, 200, 500, 1000, 2000, 5000].map(amt => (
-                      <button
-                        key={amt}
-                        type="button"
-                        className={cn(
-                          "h-10 rounded-lg border transition-all font-black text-xs",
-                          watchAmount === amt ? "bg-primary text-primary-foreground border-primary" : "bg-white/5 border-white/10 text-muted-foreground"
-                        )}
-                        onClick={() => setValue('amount', amt)}
-                      >
-                        ₹{amt}
-                      </button>
-                    ))}
-                  </div>
-                  <div className="relative mt-2">
-                    <span className="absolute left-4 top-1/2 -translate-y-1/2 text-primary font-black text-xl">₹</span>
-                    <Input
-                      type="number"
-                      {...register('amount')}
-                      className="h-12 font-black text-xl pl-10 rounded-xl bg-white/5 border-white/10"
-                    />
-                  </div>
+          <CardContent className="p-5 pt-3">
+            <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
+              <div className="space-y-3">
+                <div className="grid grid-cols-3 gap-2.5">
+                  {[100, 200, 500, 1000, 2000, 5000].map(amt => (
+                    <button
+                      key={amt}
+                      type="button"
+                      className={cn(
+                        "h-11 rounded-xl border transition-colors font-semibold text-sm tabular-nums",
+                        watchAmount === amt ? "bg-primary text-primary-foreground border-primary" : "bg-[#0A1220] border-border text-muted-foreground hover:text-foreground hover:border-primary/40"
+                      )}
+                      onClick={() => setValue('amount', amt)}
+                    >
+                      ₹{amt.toLocaleString()}
+                    </button>
+                  ))}
+                </div>
+                <div className="relative">
+                  <span className="absolute left-4 top-1/2 -translate-y-1/2 text-primary font-bold text-xl">₹</span>
+                  <Input
+                    type="number"
+                    {...register('amount')}
+                    className="h-12 font-bold text-xl pl-10 rounded-xl bg-[#0A1220] border-border tabular-nums"
+                  />
                 </div>
               </div>
 
               <Button
                 type="submit"
-                className="w-full h-12 text-sm font-black uppercase rounded-xl"
+                variant="neon"
+                className="w-full h-12 text-sm font-bold rounded-xl"
                 disabled={isProcessing || !isButtonReady}
               >
                 {isProcessing && <Loader2 className="h-4 w-4 animate-spin mr-2" />}
                 {getButtonLabel()}
               </Button>
             </form>
-          </CardContent>
-        </Card>
-
-        <Card className="border-white/5 bg-card/40 rounded-2xl overflow-hidden">
-          <CardHeader className="p-5 pb-2 flex flex-row items-center justify-between">
-            <CardTitle className="text-sm font-semibold text-white">Recent Transactions</CardTitle>
-            <Link href="/wallet/history" className="text-xs font-medium text-primary hover:underline">View all</Link>
-          </CardHeader>
-          <CardContent className="p-5 pt-2">
-            <div className="grid grid-cols-2 gap-2">
-              {topups?.slice(0, 4).map((req) => (
-                <div key={req.id} className="p-3 border border-white/5 rounded-xl bg-white/[0.02] flex flex-col justify-between gap-2">
-                  <div className="min-w-0">
-                    <p className="font-semibold text-sm text-white">₹{req.amount}</p>
-                    <p className="text-xs text-muted-foreground/50">{req.requestedAt ? format(req.requestedAt.toDate(), 'MMM d, yyyy') : 'Just now'}</p>
-                  </div>
-                  <Badge variant={req.status === 'success' ? 'default' : 'secondary'} className="text-[10px] h-5 w-fit">
-                    {req.status}
-                  </Badge>
-                </div>
-              ))}
-            </div>
           </CardContent>
         </Card>
       </div>

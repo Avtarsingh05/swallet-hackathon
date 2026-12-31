@@ -55,39 +55,39 @@ export default function WalletHistoryPage() {
   };
 
   return (
-    <div className="space-y-5 max-w-2xl md:max-w-full mx-auto pb-10 px-1">
+    <div className="space-y-5 max-w-4xl mx-auto w-full pb-8">
       {/* Header */}
-      <div className="space-y-0.5 px-1 pt-1">
-        <h1 className="text-xl font-bold tracking-tight text-white">Transaction History</h1>
-        <p className="text-xs text-muted-foreground/50">All your wallet top-ups</p>
+      <div className="space-y-1">
+        <h1 className="font-headline text-2xl sm:text-3xl font-bold tracking-tight text-foreground">Transaction History</h1>
+        <p className="text-sm text-muted-foreground">All your wallet top-ups and payment records</p>
       </div>
 
-      <Card className="border-white/5 bg-white/[0.02] rounded-2xl overflow-hidden">
-        <CardHeader className="p-5 pb-3 flex flex-row items-center gap-2">
+      <Card className="border-border bg-card rounded-2xl overflow-hidden">
+        <CardHeader className="p-5 pb-3 flex flex-row items-center gap-2 border-b border-border bg-[#0A1220]">
           <History className="h-4 w-4 text-primary" />
-          <CardTitle className="text-sm font-semibold text-white">All Top-ups</CardTitle>
+          <CardTitle className="text-sm font-bold text-foreground">All Top-ups</CardTitle>
         </CardHeader>
-        <CardContent className="p-5 pt-0">
+        <CardContent className="p-5">
           {isLoading ? (
-            <div className="space-y-2">
+            <div className="space-y-2.5">
               {[...Array(6)].map((_, i) => <Skeleton key={i} className="h-16 w-full rounded-xl" />)}
             </div>
           ) : (
-            <div className="space-y-2">
+            <div className="space-y-2.5">
               {topups?.map((req) => {
                 const requestTime = req.requestedAt?.toDate() || new Date();
                 const isExpired = req.status === 'pending' && isBefore(requestTime, subHours(new Date(), 24));
                 const displayStatus = isExpired ? 'rejected' : req.status;
 
                 return (
-                  <div key={req.id} className="flex items-center justify-between p-4 border border-white/5 rounded-xl bg-white/[0.02] hover:bg-white/[0.04] transition-colors">
-                    <div className="min-w-0 space-y-0.5">
-                      <p className="font-semibold text-base text-white leading-none">₹{req.amount.toLocaleString()}</p>
-                      <p className="text-xs text-muted-foreground/50">
+                  <div key={req.id} className="flex items-center justify-between p-4 border border-border rounded-xl bg-[#0A1220] hover:border-primary/40 transition-colors">
+                    <div className="min-w-0 space-y-1">
+                      <p className="font-bold text-base text-foreground leading-none tabular-nums">₹{req.amount.toLocaleString()}</p>
+                      <p className="text-xs text-muted-foreground">
                         {req.requestedAt ? format(requestTime, 'MMM d, yyyy · h:mm a') : 'Just now'}
                       </p>
                       {req.cf_order_id && (
-                        <code className="text-[10px] font-mono text-muted-foreground/30 truncate block max-w-[160px]">
+                        <code className="text-[11px] font-mono text-[#718096] truncate block max-w-[200px] sm:max-w-xs">
                           {req.cf_order_id}
                         </code>
                       )}

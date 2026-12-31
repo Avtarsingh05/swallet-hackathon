@@ -15,35 +15,37 @@ export default function SupportPage() {
         </div>
         
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-16">
-          <div className="glass-panel p-8 rounded-3xl text-center hover:border-primary/50 transition-colors">
-            <div className="w-16 h-16 rounded-full bg-primary/20 flex items-center justify-center mx-auto mb-6">
-              <FileQuestion className="h-8 w-8 text-primary" />
+          <div className="glass-panel p-7 rounded-2xl text-center hover:border-primary/40 transition-colors">
+            <div className="w-14 h-14 rounded-2xl bg-primary/15 flex items-center justify-center mx-auto mb-5">
+              <FileQuestion className="h-7 w-7 text-primary" />
             </div>
-            <h3 className="text-xl font-bold text-white mb-3">Knowledge Base</h3>
-            <p className="text-muted-foreground mb-6">Browse our detailed guides and FAQs to find quick answers.</p>
-            <Button variant="outline" className="w-full">View FAQs</Button>
+            <h3 className="text-lg font-bold text-foreground mb-2">Knowledge Base</h3>
+            <p className="text-sm text-muted-foreground mb-6">Browse our detailed guides and FAQs to find quick answers.</p>
+            <Button variant="outline" className="w-full" asChild>
+              <Link href="/support">View FAQs</Link>
+            </Button>
           </div>
           
-          <div className="glass-panel p-8 rounded-3xl text-center hover:border-secondary/50 transition-colors">
-            <div className="w-16 h-16 rounded-full bg-secondary/20 flex items-center justify-center mx-auto mb-6">
-              <Headset className="h-8 w-8 text-secondary" />
+          <div className="glass-panel p-7 rounded-2xl text-center hover:border-primary/40 transition-colors">
+            <div className="w-14 h-14 rounded-2xl bg-primary/15 flex items-center justify-center mx-auto mb-5">
+              <Headset className="h-7 w-7 text-primary" />
             </div>
-            <h3 className="text-xl font-bold text-white mb-3">Live Chat</h3>
-            <p className="text-muted-foreground mb-6">Chat with our support agents in real-time within the app.</p>
-            <Link href="/download">
-              <Button variant="neon" className="w-full">Open App</Button>
-            </Link>
+            <h3 className="text-lg font-bold text-foreground mb-2">Live Chat</h3>
+            <p className="text-sm text-muted-foreground mb-6">Chat with our support agents in real-time within the app.</p>
+            <Button variant="neon" className="w-full" asChild>
+              <Link href="/download">Open App</Link>
+            </Button>
           </div>
           
-          <div className="glass-panel p-8 rounded-3xl text-center hover:border-primary/50 transition-colors">
-            <div className="w-16 h-16 rounded-full bg-primary/20 flex items-center justify-center mx-auto mb-6">
-              <MessageCircle className="h-8 w-8 text-primary" />
+          <div className="glass-panel p-7 rounded-2xl text-center hover:border-primary/40 transition-colors">
+            <div className="w-14 h-14 rounded-2xl bg-primary/15 flex items-center justify-center mx-auto mb-5">
+              <MessageCircle className="h-7 w-7 text-primary" />
             </div>
-            <h3 className="text-xl font-bold text-white mb-3">Email Support</h3>
-            <p className="text-muted-foreground mb-6">Send us an email and we'll get back to you within 24 hours.</p>
-            <Link href="/contact">
-              <Button variant="outline" className="w-full">Contact Us</Button>
-            </Link>
+            <h3 className="text-lg font-bold text-foreground mb-2">Email Support</h3>
+            <p className="text-sm text-muted-foreground mb-6">Send us an email and we'll get back to you within 24 hours.</p>
+            <Button variant="outline" className="w-full" asChild>
+              <Link href="/contact">Contact Us</Link>
+            </Button>
           </div>
         </div>
 

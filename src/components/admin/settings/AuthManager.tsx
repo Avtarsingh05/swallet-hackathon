@@ -19,7 +19,7 @@ export function AuthManager() {
     setSaving(true);
     try {
       await setDoc(authRef, { magicLinkEnabled: checked }, { merge: true });
-      toast({ title: 'Settings Updated', description: Magic Link is now \. });
+      toast({ title: 'Settings Updated', description: `Magic Link is now ${checked ? 'enabled' : 'disabled'}.` });
     } catch (e: any) {
       toast({ title: 'Error', description: e.message || 'Failed to update settings', variant: 'destructive' });
     } finally {

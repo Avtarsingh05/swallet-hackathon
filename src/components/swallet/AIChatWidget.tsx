@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 
 import React, { useState, useRef, useEffect } from 'react';
 import { Bot, X, Send, Loader2, Sparkles } from 'lucide-react';
@@ -68,26 +68,27 @@ export function AIChatWidget({ appUser }: { appUser: AppUser | null }) {
     <>
       <Button
         onClick={() => setIsOpen(true)}
-        className={`fixed bottom-6 right-6 h-14 w-14 rounded-full shadow-[0_0_20px_rgba(34,197,94,0.3)] bg-primary text-black transition-all hover:scale-110 ${isOpen ? 'scale-0 opacity-0' : 'scale-100 opacity-100'}`}
+        aria-label="Open SWallet AI assistant"
+        className={`fixed bottom-20 lg:bottom-6 right-5 h-12 w-12 rounded-full shadow-[0_6px_24px_rgba(34,197,94,0.3)] bg-primary hover:bg-[#16A34A] text-primary-foreground transition-all hover:scale-105 z-40 ${isOpen ? 'scale-0 opacity-0 pointer-events-none' : 'scale-100 opacity-100'}`}
       >
-        <Sparkles className="h-6 w-6 animate-pulse" />
+        <Sparkles className="h-5 w-5" />
       </Button>
 
       <div 
-        className={`fixed bottom-6 right-6 w-[350px] max-w-[calc(100vw-48px)] h-[500px] max-h-[calc(100vh-48px)] bg-[#0a1628]/95 backdrop-blur-2xl border border-white/10 rounded-2xl shadow-2xl flex flex-col transition-all duration-300 origin-bottom-right ${isOpen ? 'scale-100 opacity-100' : 'scale-0 opacity-0 pointer-events-none'}`}
+        className={`fixed bottom-[72px] lg:bottom-6 right-4 w-[350px] max-w-[calc(100vw-2rem)] h-[460px] max-h-[calc(100svh-7rem)] bg-[#0E1928] backdrop-blur-2xl border border-border rounded-2xl shadow-2xl flex flex-col transition-all duration-200 origin-bottom-right ${isOpen ? 'scale-100 opacity-100' : 'scale-95 opacity-0 pointer-events-none'}`}
         style={{ zIndex: 9999 }}
       >
-        <div className="flex items-center justify-between p-4 border-b border-white/10 bg-black/20 rounded-t-2xl">
-          <div className="flex items-center gap-2">
-            <div className="bg-primary/20 p-2 rounded-xl">
-              <Bot className="h-5 w-5 text-primary" />
+        <div className="flex items-center justify-between p-4 border-b border-border bg-[#0A1220] rounded-t-2xl">
+          <div className="flex items-center gap-2.5">
+            <div className="bg-primary/15 border border-primary/25 p-2 rounded-xl">
+              <Bot className="h-4 w-4 text-primary" />
             </div>
             <div>
-              <h3 className="text-sm font-black text-white uppercase tracking-wider">SWallet AI</h3>
-              <p className="text-[10px] text-primary font-bold uppercase">Powered by Gemini</p>
+              <h3 className="text-sm font-bold text-foreground">SWallet AI</h3>
+              <p className="text-[11px] text-primary font-medium">Powered by Gemini</p>
             </div>
           </div>
-          <Button variant="ghost" size="icon" onClick={() => setIsOpen(false)} className="text-muted-foreground hover:text-white rounded-full h-8 w-8">
+          <Button variant="ghost" size="icon" onClick={() => setIsOpen(false)} aria-label="Close AI assistant" className="text-muted-foreground hover:text-foreground rounded-xl h-8 w-8">
             <X className="h-4 w-4" />
           </Button>
         </div>
@@ -95,26 +96,26 @@ export function AIChatWidget({ appUser }: { appUser: AppUser | null }) {
         <ScrollArea className="flex-1 p-4" ref={scrollRef}>
           {messages.length === 0 ? (
             <div className="h-full flex flex-col items-center justify-center text-center space-y-3 mt-10">
-              <div className="h-16 w-16 bg-primary/10 rounded-full flex items-center justify-center">
-                <Sparkles className="h-8 w-8 text-primary opacity-50" />
+              <div className="h-14 w-14 bg-primary/10 border border-primary/20 rounded-2xl flex items-center justify-center">
+                <Sparkles className="h-7 w-7 text-primary" />
               </div>
-              <div>
-                <p className="text-white font-bold text-sm">How can I help you today?</p>
-                <p className="text-xs text-muted-foreground">Ask me about your balance, transactions, or SWallet features.</p>
+              <div className="space-y-1">
+                <p className="text-foreground font-semibold text-sm">How can I help you today?</p>
+                <p className="text-xs text-muted-foreground">Ask about your balance, transactions, or SWallet features.</p>
               </div>
             </div>
           ) : (
-            <div className="space-y-4">
+            <div className="space-y-3">
               {messages.map((msg, i) => (
                 <div key={i} className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
-                  <div className={`max-w-[85%] rounded-2xl p-3 text-sm ${msg.role === 'user' ? 'bg-primary text-black rounded-tr-sm font-medium' : 'bg-white/10 text-white rounded-tl-sm'}`}>
+                  <div className={`max-w-[85%] rounded-2xl px-3.5 py-2.5 text-sm ${msg.role === 'user' ? 'bg-primary text-primary-foreground rounded-tr-sm font-medium' : 'bg-[#121F30] border border-border text-foreground rounded-tl-sm'}`}>
                     {msg.content}
                   </div>
                 </div>
               ))}
               {isLoading && (
                 <div className="flex justify-start">
-                  <div className="bg-white/10 text-white rounded-2xl rounded-tl-sm p-3 flex items-center gap-2">
+                  <div className="bg-[#121F30] border border-border text-foreground rounded-2xl rounded-tl-sm p-3 flex items-center gap-2">
                     <Loader2 className="h-4 w-4 animate-spin text-primary" /> <span className="text-xs text-muted-foreground">Thinking...</span>
                   </div>
                 </div>
@@ -123,17 +124,17 @@ export function AIChatWidget({ appUser }: { appUser: AppUser | null }) {
           )}
         </ScrollArea>
 
-        <div className="p-4 border-t border-white/10 bg-black/20 rounded-b-2xl">
+        <div className="p-3.5 border-t border-border bg-[#0A1220] rounded-b-2xl">
           <form onSubmit={handleSend} className="flex gap-2">
             <Input 
               value={input}
               onChange={(e) => setInput(e.target.value)}
               placeholder="Ask me anything..."
-              className="bg-black/40 border-white/10 text-white h-12 rounded-xl focus-visible:ring-primary"
+              className="bg-[#050914] border-border text-foreground h-11 rounded-xl focus-visible:ring-primary"
               disabled={isLoading}
             />
-            <Button type="submit" size="icon" disabled={!input.trim() || isLoading} className="h-12 w-12 rounded-xl bg-primary hover:bg-primary/90 text-black shrink-0">
-              <Send className="h-5 w-5" />
+            <Button type="submit" size="icon" aria-label="Send message" disabled={!input.trim() || isLoading} className="h-11 w-11 rounded-xl bg-primary hover:bg-[#16A34A] text-primary-foreground shrink-0">
+              <Send className="h-4 w-4" />
             </Button>
           </form>
         </div>

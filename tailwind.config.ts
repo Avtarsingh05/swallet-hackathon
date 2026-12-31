@@ -15,6 +15,71 @@ export default {
         code: ['monospace'],
       },
       colors: {
+        se: {
+          bg: '#050914',
+          secondary: '#0A1220',
+          card: '#0E1928',
+          surface: '#121F30',
+          green: {
+            DEFAULT: '#22C55E',
+            hover: '#16A34A',
+          },
+          text: {
+            DEFAULT: '#F8FAFC',
+            secondary: '#A1AAB8',
+            muted: '#718096',
+          },
+          border: '#1E2B3D',
+          success: '#22C55E',
+          warning: '#F59E0B',
+          error: '#EF4444',
+          info: '#38BDF8',
+        },
+        sw: {
+          bg: '#050914',
+          section: '#0A1220',
+          sidebar: '#0A1220',
+          card: '#0E1928',
+          surface: '#121F30',
+          primary: {
+            DEFAULT: '#22C55E',
+            hover: '#16A34A',
+            active: '#15803D',
+            light: 'rgba(34, 197, 94, 0.12)'
+          },
+          blue: {
+            DEFAULT: '#38BDF8',
+            light: 'rgba(56, 189, 248, 0.12)'
+          },
+          violet: {
+            DEFAULT: '#A78BFA',
+            light: 'rgba(167, 139, 250, 0.12)'
+          },
+          text: {
+            primary: '#F8FAFC',
+            secondary: '#A1AAB8',
+            muted: '#718096'
+          },
+          border: {
+            DEFAULT: '#1E2B3D',
+            strong: '#2B3B52'
+          },
+          success: {
+            DEFAULT: '#22C55E',
+            bg: 'rgba(34, 197, 94, 0.12)',
+            border: 'rgba(34, 197, 94, 0.30)'
+          },
+          warning: {
+            DEFAULT: '#F59E0B',
+            bg: 'rgba(245, 158, 11, 0.12)',
+            border: 'rgba(245, 158, 11, 0.30)'
+          },
+          danger: {
+            DEFAULT: '#EF4444',
+            bg: 'rgba(239, 68, 68, 0.12)',
+            border: 'rgba(239, 68, 68, 0.30)'
+          }
+        },
         background: 'hsl(var(--background))',
         foreground: 'hsl(var(--foreground))',
         card: {
@@ -44,6 +109,10 @@ export default {
         destructive: {
           DEFAULT: 'hsl(var(--destructive))',
           foreground: 'hsl(var(--destructive-foreground))',
+        },
+        warning: {
+          DEFAULT: 'hsl(var(--warning))',
+          foreground: 'hsl(var(--warning-foreground))',
         },
         border: 'hsl(var(--border))',
         input: 'hsl(var(--input))',

@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { useFirebase, useUser, useDoc, useMemoFirebase, useCollection } from '@/firebase';
 import { collection, doc, query, orderBy, limit, updateDoc } from 'firebase/firestore';
@@ -15,13 +15,19 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel,
 import { useToast } from '@/hooks/use-toast';
 import { usePaymentManager } from '@/lib/use-payment-manager';
 import { cn } from '@/lib/utils';
+import {
+  SWalletDashboardSkeleton,
+  TransactionRowsSkeleton,
+  WithdrawalsListSkeleton,
+} from '@/components/layout/loading-skeletons';
 import { format } from 'date-fns';
 import QRCode from 'react-qr-code';
 import { Scanner } from '@yudiel/react-qr-scanner';
 import { 
   Loader2, Wallet, ArrowUpRight, ArrowDownLeft, Send, 
   QrCode, LogOut, ArrowRightLeft, ShieldCheck,
-  CheckCircle2, Clock, Download, Plus, History, Home, CreditCard, ChevronRight
+  CheckCircle2, Clock, Download, Plus, History, Home, CreditCard, ChevronRight,
+  Bot, X, MessageSquare
 } from 'lucide-react';
 
 declare global {
@@ -34,7 +40,7 @@ declare global {
 type TabName = 'home' | 'add' | 'history' | 'withdrawals';
 
 export default function SWalletDashboardPage() {
-  const { firestore, auth, user, loading: authLoading } = useFirebase();
+  const { firestore, auth, user, isUserLoading: authLoading } = useFirebase();
   const { toast } = useToast();
   const router = useRouter();
 
@@ -89,6 +95,19 @@ export default function SWalletDashboardPage() {
   const [newPin, setNewPin] = useState('');
   const [confirmPin, setConfirmPin] = useState('');
   const [isSettingPin, setIsSettingPin] = useState(false);
+
+  // AI Chat
+  const [isChatOpen, setIsChatOpen] = useState(false);
+  const [chatInput, setChatInput] = useState('');
+  const [chatMessages, setChatMessages] = useState<{role: 'user' | 'model', content: string}[]>([]);
+  const [isChatLoading, setIsChatLoading] = useState(false);
+  const chatScrollRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (chatScrollRef.current) {
+      chatScrollRef.current.scrollTop = chatScrollRef.current.scrollHeight;
+    }
+  }, [chatMessages]);
 
   // Firestore
   const userDocRef = useMemoFirebase(() => user ? doc(firestore, 'users', user.uid) : null, [firestore, user]);
@@ -313,6 +332,33 @@ export default function SWalletDashboardPage() {
     }
   };
 
+  const handleChatSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!chatInput.trim() || isChatLoading) return;
+    const userMsg = chatInput.trim();
+    setChatInput('');
+    setChatMessages(prev => [...prev, { role: 'user', content: userMsg }]);
+    setIsChatLoading(true);
+    try {
+      const res = await fetch('/api/swallet/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          messages: [...chatMessages, { role: 'user', content: userMsg }],
+          userContext: appUser
+        })
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Failed to fetch AI response');
+      setChatMessages(prev => [...prev, { role: 'model', content: data.text }]);
+    } catch (e: any) {
+      toast({ title: 'AI Error', description: e.message, variant: 'destructive' });
+      setChatMessages(prev => [...prev, { role: 'model', content: "Sorry, I'm having trouble connecting right now." }]);
+    } finally {
+      setIsChatLoading(false);
+    }
+  };
+
   const allHistory = (() => {
     const list: { id: string; date: Date; amount: number; label: string; details: string; isCredit: boolean }[] = [];
     ledgerEntries?.forEach(entry => {
@@ -340,267 +386,8 @@ export default function SWalletDashboardPage() {
   );
 
   if (authLoading || userLoading) {
-    return (
-      <div className="min-h-screen bg-[#020817] flex items-center justify-center">
-        <div className="flex flex-col items-center gap-4">
-          <div className="w-16 h-16 rounded-2xl bg-primary/10 border border-primary/20 flex items-center justify-center">
-            <Wallet className="h-8 w-8 text-primary animate-pulse" />
-          </div>
-          <Loader2 className="h-6 w-6 animate-spin text-primary/60" />
-        </div>
-      </div>
-    );
+    return <SWalletDashboardSkeleton />;
   }
-
-  // ── Tab Content Renderers ─────────────────────────────────────────────────
-
-  const HomeTab = () => (
-    <div className="space-y-4 md:space-y-8 max-w-4xl mx-auto w-full">
-      {/* Hero Balance Card */}
-      <div className="relative rounded-3xl md:rounded-[2.5rem] overflow-hidden" style={{ background: 'linear-gradient(135deg, #0f1f3d 0%, #0a2a1a 50%, #061a2a 100%)' }}>
-        <div className="absolute inset-0 pointer-events-none">
-          <div className="absolute top-0 right-0 w-48 h-48 md:w-96 md:h-96 rounded-full bg-primary/15 blur-[60px] md:blur-[100px]" />
-          <div className="absolute bottom-0 left-0 w-32 h-32 md:w-80 md:h-80 rounded-full bg-blue-500/10 blur-[40px] md:blur-[80px]" />
-        </div>
-        <div className="relative p-6 pb-4 md:p-10 md:pb-8">
-          <div className="flex items-center justify-between mb-6 md:mb-10">
-            <div className="flex items-center gap-2 md:gap-3">
-              <div className="w-8 h-8 md:w-12 md:h-12 rounded-xl md:rounded-2xl bg-primary/20 border border-primary/30 flex items-center justify-center">
-                <Wallet className="h-4 w-4 md:h-6 md:w-6 text-primary" />
-              </div>
-              <span className="text-[10px] md:text-sm font-black uppercase tracking-widest text-primary/70">SWallet</span>
-            </div>
-            <span className="text-[9px] md:text-xs font-bold text-white/40 uppercase tracking-widest border border-white/10 rounded-full px-2.5 py-1 md:px-4 md:py-1.5">Shared Wallet</span>
-          </div>
-          <div className="mb-6 md:mb-10">
-            <p className="text-[10px] md:text-xs font-bold uppercase tracking-widest text-white/40 mb-1 md:mb-2">Available Balance</p>
-            <p className="text-5xl md:text-7xl font-black text-white tracking-tight">
-              ₹<span className="text-primary">{(appUser?.walletBalance || 0).toLocaleString()}</span>
-            </p>
-          </div>
-          <div className="flex items-center justify-between pt-4 md:pt-6 border-t border-white/5">
-            <div>
-              <p className="text-[9px] md:text-xs text-white/40 uppercase tracking-widest font-bold">{appUser?.name}</p>
-              <p className="text-[10px] md:text-sm font-mono text-white/60">{appUser?.email}</p>
-            </div>
-            <span className="text-[9px] md:text-xs font-bold text-primary bg-primary/10 border border-primary/20 rounded-full px-3 py-1 md:px-4 md:py-2 uppercase tracking-wider">ID: {appUser?.displayId || 'SK-UNKNOWN'}</span>
-          </div>
-        </div>
-      </div>
-
-      {/* Quick Action Buttons — 4 across */}
-      <div className="grid grid-cols-4 gap-2 md:gap-4">
-        {[
-          { icon: Plus, label: 'Add', color: 'text-primary', bg: 'bg-primary/10 border-primary/20', hover: 'hover:bg-primary/20' },
-          { icon: Send, label: 'Send', color: 'text-blue-400', bg: 'bg-blue-500/10 border-blue-500/20', hover: 'hover:bg-blue-500/20' },
-          { icon: Download, label: 'Withdraw', color: 'text-amber-400', bg: 'bg-amber-500/10 border-amber-500/20', hover: 'hover:bg-amber-500/20' },
-          { icon: QrCode, label: 'QR', color: 'text-purple-400', bg: 'bg-purple-500/10 border-purple-500/20', hover: 'hover:bg-purple-500/20' },
-        ].map(({ icon: Icon, label, color, bg, hover, action }: any) => (
-          <button key={label} onClick={action} className={cn("flex flex-col items-center justify-center gap-2 md:gap-3 p-3 md:py-6 md:px-4 rounded-2xl md:rounded-3xl border transition-all active:scale-95", bg, hover)}>
-            <Icon className={cn("h-5 w-5 md:h-8 md:w-8", color)} />
-            <span className={cn("text-[9px] md:text-xs font-black uppercase tracking-wider", color)}>{label}</span>
-          </button>
-        ))}
-      </div>
-
-      {/* Info banner */}
-      <div className="flex gap-2.5 md:gap-4 p-3 md:p-5 md:px-6 rounded-2xl md:rounded-3xl bg-white/[0.02] border border-white/5 items-center">
-        <ShieldCheck className="h-4 w-4 md:h-6 md:w-6 text-primary shrink-0 mt-0.5 md:mt-0" />
-        <p className="text-[10px] md:text-sm text-muted-foreground leading-relaxed">Balance syncs across <strong className="text-white">SkillEra</strong> and all connected apps instantly.</p>
-      </div>
-
-      {/* Recent Transactions */}
-      <div>
-        <div className="flex items-center justify-between mb-3 md:mb-5">
-          <p className="text-xs md:text-sm font-black uppercase tracking-widest text-white">Recent Activity</p>
-          <button onClick={() => setActiveTab('history')} className="text-[10px] md:text-xs font-bold text-primary flex items-center gap-1 hover:underline">View All <ChevronRight className="h-3 w-3 md:h-4 md:w-4" /></button>
-        </div>
-        {ledgerLoading || topupsLoading ? (
-          <div className="flex items-center justify-center py-8 md:py-16">
-            <Loader2 className="h-5 w-5 md:h-8 md:w-8 animate-spin text-primary/50" />
-          </div>
-        ) : allHistory.slice(0, 4).length > 0 ? (
-          <div className="space-y-2 md:space-y-3">
-            {allHistory.slice(0, 4).map((item) => (
-              <div key={item.id} className="p-3 md:p-5 md:px-6 rounded-2xl md:rounded-3xl bg-white/[0.03] border border-white/5 flex items-center justify-between gap-3 hover:bg-white/[0.05] transition-colors">
-                <div className="flex items-center gap-3 md:gap-5 min-w-0">
-                  <div className={cn("w-9 h-9 md:w-12 md:h-12 rounded-xl md:rounded-2xl border flex items-center justify-center shrink-0", item.isCredit ? "bg-primary/10 border-primary/20" : "bg-destructive/10 border-destructive/20")}>
-                    {item.isCredit ? <ArrowDownLeft className={cn("h-4 w-4 md:h-5 md:w-5", "text-primary")} /> : <ArrowUpRight className="h-4 w-4 md:h-5 md:w-5 text-destructive" />}
-                  </div>
-                  <div className="min-w-0">
-                    <p className="text-[11px] md:text-sm font-black uppercase tracking-wide text-white truncate">{item.label}</p>
-                    <p className="text-[9px] md:text-xs text-muted-foreground/60 truncate max-w-[150px] md:max-w-none">{format(item.date, 'MMM dd · h:mm a')}</p>
-                  </div>
-                </div>
-                <span className={cn("text-sm md:text-lg font-black italic shrink-0", item.isCredit ? "text-primary" : "text-white")}>
-                  {item.isCredit ? '+' : '-'}₹{item.amount.toLocaleString()}
-                </span>
-              </div>
-            ))}
-          </div>
-        ) : (
-          <div className="py-10 md:py-16 rounded-2xl md:rounded-3xl border-2 border-dashed border-white/5 flex flex-col items-center gap-2 opacity-40">
-            <ArrowRightLeft className="h-7 w-7 md:h-10 md:w-10 text-muted-foreground" />
-            <p className="text-[10px] md:text-sm font-black uppercase tracking-widest text-muted-foreground/60">No transactions yet</p>
-          </div>
-        )}
-      </div>
-    </div>
-  );
-
-  const AddCreditsTab = () => (
-    <div className="space-y-4 md:space-y-8 max-w-xl mx-auto w-full">
-      <div className="text-center md:text-left">
-        <h2 className="text-base md:text-xl font-black uppercase tracking-wider text-white mb-1">Add Credits</h2>
-        <p className="text-[10px] md:text-sm text-muted-foreground/60">Top up your shared wallet balance.</p>
-      </div>
-      <div className="p-5 md:p-8 rounded-3xl md:rounded-[2rem] bg-white/[0.03] border border-white/5 space-y-4 md:space-y-6">
-        {!gatewayLoading && activeGateway && (
-          <div className="flex items-center gap-2 mb-2">
-            <div className="w-2 h-2 rounded-full bg-primary animate-pulse" />
-            <span className="text-[10px] md:text-xs font-bold text-primary uppercase tracking-widest">{activeGateway === 'cashfree' ? 'Cashfree' : 'Razorpay'} Active</span>
-          </div>
-        )}
-        <form onSubmit={handleDepositSubmit} className="space-y-4 md:space-y-6">
-          <div className="grid grid-cols-3 gap-2 md:gap-4">
-            {[100, 200, 500, 1000, 2000, 5000].map(amt => (
-              <button
-                key={amt} type="button"
-                className={cn("h-11 md:h-14 rounded-xl md:rounded-2xl border transition-all font-black text-xs md:text-sm active:scale-95 hover:bg-white/10",
-                  depositAmount === amt ? "bg-primary text-primary-foreground border-primary shadow-lg shadow-primary/20" : "bg-white/5 border-white/10 text-muted-foreground"
-                )}
-                onClick={() => setDepositAmount(amt)}
-              >₹{amt}</button>
-            ))}
-          </div>
-          <div className="relative">
-            <span className="absolute left-4 md:left-6 top-1/2 -translate-y-1/2 text-primary font-black text-2xl md:text-3xl">₹</span>
-            <Input
-              type="number" value={depositAmount}
-              onChange={(e) => setDepositAmount(Number(e.target.value))}
-              className="h-14 md:h-20 font-black text-2xl md:text-4xl pl-10 md:pl-14 rounded-2xl md:rounded-3xl bg-white/5 border-white/10 text-white"
-            />
-          </div>
-          <Button type="submit" className="w-full h-14 md:h-16 text-sm md:text-base font-black uppercase rounded-2xl md:rounded-3xl tracking-widest" disabled={isProcessing || !isButtonReady}>
-            {isProcessing ? <Loader2 className="h-5 w-5 md:h-6 md:w-6 animate-spin" /> : `Pay ₹${depositAmount.toLocaleString()}`}
-          </Button>
-        </form>
-      </div>
-    </div>
-  );
-
-  const HistoryTab = () => (
-    <div className="space-y-4 md:space-y-8 max-w-3xl mx-auto w-full">
-      <div className="text-center md:text-left">
-        <h2 className="text-base md:text-xl font-black uppercase tracking-wider text-white mb-1">Transaction History</h2>
-        <p className="text-[10px] md:text-sm text-muted-foreground/60">Immutable ledger of all your wallet activity.</p>
-      </div>
-      {ledgerLoading || topupsLoading ? (
-        <div className="flex justify-center py-16"><Loader2 className="h-6 w-6 animate-spin text-primary" /></div>
-      ) : allHistory.length > 0 ? (
-        <div className="space-y-2 md:space-y-3">
-          {allHistory.map((item) => (
-            <div key={item.id} className="p-3.5 md:p-5 md:px-6 rounded-2xl md:rounded-3xl bg-white/[0.03] border border-white/5 flex items-center justify-between gap-3 hover:bg-white/[0.05] transition-colors">
-              <div className="flex items-center gap-3 md:gap-5 min-w-0">
-                <div className={cn("w-10 h-10 md:w-14 md:h-14 rounded-xl md:rounded-2xl border flex items-center justify-center shrink-0", item.isCredit ? "bg-primary/10 border-primary/20" : "bg-destructive/10 border-destructive/20")}>
-                  {item.isCredit ? <ArrowDownLeft className="h-4 w-4 md:h-6 md:w-6 text-primary" /> : <ArrowUpRight className="h-4 w-4 md:h-6 md:w-6 text-destructive" />}
-                </div>
-                <div className="min-w-0">
-                  <p className="text-[11px] md:text-sm font-black uppercase tracking-wide text-white">{item.label}</p>
-                  <p className="text-[9px] md:text-xs text-muted-foreground/60 truncate max-w-[170px] md:max-w-none">{item.details}</p>
-                  <p className="text-[8px] md:text-[10px] font-mono text-muted-foreground/40 mt-0.5 md:mt-1">{format(item.date, 'MMM dd, yyyy · h:mm a')}</p>
-                </div>
-              </div>
-              <span className={cn("text-sm md:text-lg font-black italic shrink-0", item.isCredit ? "text-primary" : "text-white")}>
-                {item.isCredit ? '+' : '-'}₹{item.amount.toLocaleString()}
-              </span>
-            </div>
-          ))}
-        </div>
-      ) : (
-        <div className="py-16 rounded-3xl border-2 border-dashed border-white/5 flex flex-col items-center gap-3 opacity-40">
-          <ArrowRightLeft className="h-8 w-8 text-muted-foreground" />
-          <p className="text-xs font-black uppercase tracking-widest text-muted-foreground/60">No Transactions Recorded</p>
-        </div>
-      )}
-    </div>
-  );
-
-  const WithdrawalsTab = () => (
-    <div className="space-y-4 md:space-y-8 max-w-4xl mx-auto w-full">
-      <div className="flex items-center justify-between">
-        <div>
-          <h2 className="text-base md:text-xl font-black uppercase tracking-wider text-white mb-1">Withdrawals</h2>
-          <p className="text-[10px] md:text-sm text-muted-foreground/60">Track your payout request status.</p>
-        </div>
-        <button onClick={handleOpenWithdraw} className="flex items-center gap-1.5 bg-primary/10 border border-primary/20 text-primary text-[10px] font-black uppercase tracking-widest px-3 py-2 rounded-xl active:scale-95 transition-all">
-          <Download className="h-3.5 w-3.5" /> Request
-        </button>
-      </div>
-
-      {withdrawalsLoading ? (
-        <div className="flex justify-center py-16"><Loader2 className="h-6 w-6 animate-spin text-primary" /></div>
-      ) : withdrawals && withdrawals.length > 0 ? (
-        <div className="space-y-3">
-          {withdrawals.map((req) => {
-            const steps = [
-              { label: 'Request Sent', desc: 'Your withdrawal request was received.', done: true },
-              { label: 'Confirmed by Admin', desc: 'Admin has reviewed and approved.', done: req.status === 'approved' || req.status === 'completed' },
-              { label: 'Payment Sent', desc: (req.status === 'completed' && (req.txnNumber || req.transactionId)) ? `Funds transferred to your UPI. UTR: ${req.txnNumber || req.transactionId}` : 'Funds transferred to your UPI.', done: req.status === 'completed' },
-            ];
-            const isRejected = req.status === 'rejected';
-            return (
-              <div key={req.id} className="p-4 rounded-2xl bg-white/[0.03] border border-white/5 space-y-4">
-                <div className="flex justify-between items-start">
-                  <div>
-                    <p className="text-lg font-black text-white">₹{req.amount?.toLocaleString()}</p>
-                    <p className="text-[10px] font-mono text-muted-foreground/50">UPI: {req.upiId}</p>
-                  </div>
-                  <div className="text-right">
-                    <span className={cn("text-[9px] font-black uppercase tracking-widest px-2.5 py-1 rounded-full border",
-                      isRejected ? "text-destructive bg-destructive/10 border-destructive/20" :
-                      req.status === 'completed' ? "text-primary bg-primary/10 border-primary/20" :
-                      "text-amber-400 bg-amber-500/10 border-amber-500/20"
-                    )}>
-                      {isRejected ? 'Rejected' : req.status === 'completed' ? 'Paid' : req.status === 'approved' ? 'Approved' : 'Pending'}
-                    </span>
-                    <p className="text-[9px] font-mono text-muted-foreground/40 mt-1">{req.requestedAt?.toDate() ? format(req.requestedAt.toDate(), 'MMM dd, yyyy') : ''}</p>
-                  </div>
-                </div>
-
-                {isRejected ? (
-                  <div className="py-2 px-3 rounded-xl bg-destructive/10 border border-destructive/20">
-                    <p className="text-[10px] text-destructive font-bold text-center uppercase tracking-wider">This request was rejected by Admin</p>
-                  </div>
-                ) : (
-                  <div className="space-y-2.5">
-                    {steps.map((step, i) => (
-                      <div key={i} className="flex items-start gap-3">
-                        <div className={cn("w-6 h-6 rounded-full border-2 flex items-center justify-center shrink-0 mt-0.5 transition-all",
-                          step.done ? "bg-primary border-primary" : "bg-card border-white/20"
-                        )}>
-                          {step.done ? <CheckCircle2 className="h-3.5 w-3.5 text-primary-foreground" /> : <Clock className="h-3 w-3 text-muted-foreground/40" />}
-                        </div>
-                        <div>
-                          <p className={cn("text-[11px] font-black uppercase tracking-wide", step.done ? "text-white" : "text-muted-foreground/40")}>{step.label}</p>
-                          <p className={cn("text-[9px]", step.done ? "text-muted-foreground/60" : "text-muted-foreground/30")}>{step.desc}</p>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
-            );
-          })}
-        </div>
-      ) : (
-        <div className="py-16 rounded-3xl border-2 border-dashed border-white/5 flex flex-col items-center gap-3 opacity-40">
-          <Download className="h-8 w-8 text-muted-foreground" />
-          <p className="text-xs font-black uppercase tracking-widest text-muted-foreground/60">No Withdrawal Requests</p>
-        </div>
-      )}
-    </div>
-  );
 
   const tabs: { id: TabName; label: string; icon: React.FC<any> }[] = [
     { id: 'home', label: 'Home', icon: Home },
@@ -609,658 +396,857 @@ export default function SWalletDashboardPage() {
     { id: 'withdrawals', label: 'Payouts', icon: Download },
   ];
 
-  return (
-    <>
-      {/* ════════════════════════════════════════════════════════
-          MOBILE LAYOUT  (< lg: 1024px) — UNTOUCHED
-          ════════════════════════════════════════════════════════ */}
-      <div className="lg:hidden min-h-screen bg-[#020817] text-white" style={{ fontFamily: 'Inter, sans-serif' }}>
-        {/* Fixed background */}
-        <div className="fixed inset-0 pointer-events-none overflow-hidden z-0">
-          <div className="absolute -top-40 -right-40 w-80 h-80 rounded-full bg-primary/8 blur-[80px]" />
-          <div className="absolute -bottom-40 -left-40 w-80 h-80 rounded-full bg-blue-600/6 blur-[80px]" />
-        </div>
+  const tabTitles: Record<TabName, { title: string; subtitle: string }> = {
+    home: {
+      title: 'Dashboard',
+      subtitle: `Welcome back, ${appUser?.name?.split(' ')[0] || 'Player'}`,
+    },
+    add: {
+      title: 'Add Credits',
+      subtitle: 'Top up your shared wallet balance securely',
+    },
+    history: {
+      title: 'Transaction History',
+      subtitle: 'Complete ledger of your SWallet activity',
+    },
+    withdrawals: {
+      title: 'Withdrawals',
+      subtitle: 'Track your UPI payout requests',
+    },
+  };
 
-        {/* Mobile Header */}
-        <header className="sticky top-0 z-30 bg-[#020817]/90 backdrop-blur-xl border-b border-white/5 px-4 py-3 flex justify-between items-center">
+  const quickActions = [
+    { icon: Plus, label: 'Add', fullLabel: 'Add Credits', sub: 'Top up wallet', action: () => setActiveTab('add'), primary: true },
+    { icon: Send, label: 'Send', fullLabel: 'Send Money', sub: 'Peer transfer', action: handleOpenTransfer, primary: false },
+    { icon: Download, label: 'Withdraw', fullLabel: 'Withdraw', sub: 'Request payout', action: handleOpenWithdraw, primary: false },
+    { icon: QrCode, label: 'QR', fullLabel: 'My QR Code', sub: 'Share & receive', action: () => setQrOpen(true), primary: false },
+  ];
+
+  const renderBalanceCard = (large = false) => (
+    <div
+      className={cn(
+        'relative rounded-2xl border border-primary/25 bg-gradient-to-br from-[#0E1928] via-[#0A1220] to-[#050914] overflow-hidden shadow-[0_8px_32px_rgba(2,6,18,0.45)]',
+        large ? 'p-6 sm:p-8' : 'p-5 sm:p-6'
+      )}
+    >
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -top-20 -right-20 h-56 w-56 rounded-full bg-primary/15 blur-3xl"
+      />
+      <div className="relative z-10">
+        <div className={cn('flex items-center justify-between gap-3', large ? 'mb-8' : 'mb-6')}>
           <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center">
-              <Wallet style={{ width: '18px', height: '18px' }} className="text-primary" />
-            </div>
+            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary/15 border border-primary/25 text-primary">
+              <Wallet className="h-4 w-4" />
+            </span>
             <div>
-              <div className="flex items-center gap-1.5">
-                <span className="text-sm font-black uppercase tracking-tight text-white italic">SWallet</span>
-                <span className="text-[8px] bg-primary/20 text-primary border border-primary/20 px-1.5 py-0.5 rounded font-bold uppercase tracking-wider">Shared</span>
-              </div>
-              <p className="text-[9px] text-muted-foreground/50 uppercase tracking-widest font-bold">Secure Ledger</p>
+              <span className="block font-headline text-sm font-bold text-foreground leading-none">
+                SWallet
+              </span>
+              <span className="block text-[11px] text-muted-foreground mt-0.5">
+                Shared SkillEra Balance
+              </span>
             </div>
           </div>
-          <button onClick={() => auth.signOut()} className="w-9 h-9 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-all active:scale-90">
-            <LogOut className="h-4 w-4" />
+          <span className="text-[11px] font-semibold text-primary bg-primary/10 border border-primary/25 rounded-full px-3 py-1 shrink-0">
+            #{appUser?.displayId || 'SK-USER'}
+          </span>
+        </div>
+
+        <div className={large ? 'mb-8' : 'mb-5'}>
+          <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-1">
+            Available Balance
+          </p>
+          <p className={cn('font-headline font-bold text-foreground tracking-tight tabular-nums', large ? 'text-5xl sm:text-6xl' : 'text-4xl sm:text-5xl')}>
+            ₹<span className="text-primary">{(appUser?.walletBalance || 0).toLocaleString()}</span>
+          </p>
+        </div>
+
+        <div className="flex items-center justify-between gap-3 pt-4 border-t border-border">
+          <div className="min-w-0">
+            <p className="text-sm font-semibold text-foreground truncate">{appUser?.name}</p>
+            <p className="text-xs font-mono text-muted-foreground truncate">{appUser?.email}</p>
+          </div>
+          <ShieldCheck className="h-5 w-5 text-primary shrink-0" />
+        </div>
+      </div>
+    </div>
+  );
+
+  const renderTransactionRow = (item: any) => (
+    <div
+      key={item.id}
+      className="px-4 py-3.5 sm:px-5 sm:py-4 flex items-center justify-between gap-3 bg-card hover:bg-[#121F30] transition-colors"
+    >
+      <div className="flex items-center gap-3.5 min-w-0">
+        <span
+          className={cn(
+            'flex h-10 w-10 rounded-xl border items-center justify-center shrink-0',
+            item.isCredit
+              ? 'bg-primary/15 border-primary/25 text-primary'
+              : 'bg-destructive/15 border-destructive/25 text-[#FCA5A5]'
+          )}
+        >
+          {item.isCredit ? <ArrowDownLeft className="h-4 w-4" /> : <ArrowUpRight className="h-4 w-4" />}
+        </span>
+        <div className="min-w-0">
+          <p className="text-sm font-semibold text-foreground truncate">{item.label}</p>
+          <p className="text-xs text-muted-foreground truncate">{item.details || format(item.date, 'MMM d, yyyy · h:mm a')}</p>
+          <p className="text-[11px] font-mono text-[#718096] mt-0.5">{format(item.date, 'MMM d, yyyy · h:mm a')}</p>
+        </div>
+      </div>
+      <span
+        className={cn(
+          'text-sm sm:text-base font-bold tabular-nums shrink-0',
+          item.isCredit ? 'text-primary' : 'text-foreground'
+        )}
+      >
+        {item.isCredit ? '+' : '-'}₹{item.amount.toLocaleString()}
+      </span>
+    </div>
+  );
+
+  const renderWithdrawalsList = () => (
+    withdrawalsLoading ? (
+      <WithdrawalsListSkeleton count={2} />
+    ) : withdrawals && withdrawals.length > 0 ? (
+      <div className="space-y-3">
+        {withdrawals.map((req: any) => {
+          const steps = [
+            { label: 'Request Sent', desc: 'Your withdrawal request was received.', done: true },
+            { label: 'Admin Review', desc: 'Reviewed and approved by admin.', done: req.status === 'approved' || req.status === 'completed' },
+            {
+              label: 'Payment Sent',
+              desc:
+                req.status === 'completed' && (req.txnNumber || req.transactionId)
+                  ? `Transferred via UPI · UTR: ${req.txnNumber || req.transactionId}`
+                  : 'Funds transferred to your UPI ID.',
+              done: req.status === 'completed',
+            },
+          ];
+          const isRejected = req.status === 'rejected';
+          return (
+            <div key={req.id} className="rounded-2xl border border-border bg-card overflow-hidden">
+              <div className="p-4 sm:p-5 flex items-start justify-between gap-3 border-b border-border bg-[#0A1220]">
+                <div className="min-w-0">
+                  <p className="font-headline text-2xl font-bold text-foreground tabular-nums">
+                    ₹{req.amount?.toLocaleString()}
+                  </p>
+                  <p className="text-xs font-mono text-muted-foreground truncate mt-0.5">
+                    UPI: {req.upiId}
+                  </p>
+                </div>
+                <div className="text-right shrink-0">
+                  <span
+                    className={cn(
+                      'inline-block text-xs font-semibold px-3 py-1 rounded-full border',
+                      isRejected
+                        ? 'text-[#FCA5A5] bg-destructive/15 border-destructive/30'
+                        : req.status === 'completed'
+                        ? 'text-primary bg-primary/15 border-primary/30'
+                        : 'text-[#FCD34D] bg-warning/15 border-warning/30'
+                    )}
+                  >
+                    {isRejected ? 'Rejected' : req.status === 'completed' ? 'Paid' : req.status === 'approved' ? 'Approved' : 'Pending'}
+                  </span>
+                  <p className="text-[11px] font-mono text-[#718096] mt-1.5">
+                    {req.requestedAt?.toDate() ? format(req.requestedAt.toDate(), 'MMM d, yyyy') : ''}
+                  </p>
+                </div>
+              </div>
+
+              <div className="p-4 sm:p-5">
+                {isRejected ? (
+                  <div className="py-2.5 px-3 rounded-xl bg-destructive/10 border border-destructive/25">
+                    <p className="text-xs text-[#FCA5A5] font-semibold text-center">
+                      This withdrawal request was rejected by admin.
+                    </p>
+                  </div>
+                ) : (
+                  <div className="grid gap-3 sm:grid-cols-3">
+                    {steps.map((step, i) => (
+                      <div key={i} className="flex items-start gap-2.5">
+                        <span
+                          className={cn(
+                            'w-6 h-6 rounded-full border flex items-center justify-center shrink-0 mt-0.5',
+                            step.done
+                              ? 'bg-primary border-primary text-primary-foreground'
+                              : 'bg-[#0A1220] border-border text-[#718096]'
+                          )}
+                        >
+                          {step.done ? <CheckCircle2 className="h-3.5 w-3.5" /> : <Clock className="h-3 w-3" />}
+                        </span>
+                        <div className="min-w-0">
+                          <p className={cn('text-xs font-semibold', step.done ? 'text-foreground' : 'text-muted-foreground')}>
+                            {step.label}
+                          </p>
+                          <p className="text-[11px] text-[#718096] leading-snug mt-0.5">{step.desc}</p>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    ) : (
+      <div className="py-16 rounded-2xl border border-dashed border-border bg-card/50 flex flex-col items-center gap-3 text-center px-6">
+        <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#0A1220] border border-border text-muted-foreground">
+          <Download className="h-6 w-6" />
+        </span>
+        <div>
+          <p className="text-sm font-bold text-foreground">No withdrawal requests yet</p>
+          <p className="text-xs text-muted-foreground mt-1">Request a UPI payout whenever you are ready.</p>
+        </div>
+        <Button size="sm" variant="outline" onClick={handleOpenWithdraw} className="mt-1">
+          <Download className="h-4 w-4" /> Request Payout
+        </Button>
+      </div>
+    )
+  );
+
+  const renderActiveContent = () => {
+    if (activeTab === 'home') {
+      return (
+        <div className="space-y-5">
+          {/* Top Hero Row */}
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 lg:gap-5 items-stretch">
+            <div className="lg:col-span-2 flex flex-col">{renderBalanceCard(true)}</div>
+
+            {/* Quick Actions */}
+            <div className="grid grid-cols-4 lg:grid-cols-1 gap-2 lg:gap-2.5 lg:h-full">
+              {quickActions.map(({ icon: Icon, label, fullLabel, sub, action, primary }) => (
+                <button
+                  type="button"
+                  key={label}
+                  onClick={action}
+                  className={cn(
+                    'flex flex-col lg:flex-row items-center lg:items-center justify-center lg:justify-start gap-1.5 lg:gap-3.5 p-3 lg:px-4 lg:py-3 rounded-2xl border transition-all active:scale-[0.98] text-center lg:text-left h-full',
+                    primary
+                      ? 'bg-primary/15 border-primary/35 hover:bg-primary/20 text-primary'
+                      : 'bg-card border-border hover:border-primary/40 hover:bg-[#121F30] text-foreground'
+                  )}
+                >
+                  <span
+                    className={cn(
+                      'flex h-9 w-9 items-center justify-center rounded-xl shrink-0',
+                      primary ? 'bg-primary text-primary-foreground' : 'bg-[#0A1220] border border-border text-primary'
+                    )}
+                  >
+                    <Icon className="h-4 w-4" />
+                  </span>
+                  <div className="min-w-0">
+                    <p className={cn('text-xs lg:text-sm font-bold leading-tight', primary ? 'text-primary' : 'text-foreground')}>
+                      <span className="lg:hidden">{label}</span>
+                      <span className="hidden lg:inline">{fullLabel}</span>
+                    </p>
+                    <p className="hidden lg:block text-xs text-muted-foreground mt-0.5">{sub}</p>
+                  </div>
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Sync Banner */}
+          <div className="flex items-center gap-3 px-4 py-3.5 rounded-xl bg-card border border-border">
+            <ShieldCheck className="h-4 w-4 text-primary shrink-0" />
+            <p className="text-xs sm:text-sm text-muted-foreground">
+              Your balance syncs across <strong className="text-foreground">SkillEra</strong> and SWallet instantly.
+            </p>
+          </div>
+
+          {/* Recent Activity */}
+          <section className="space-y-3">
+            <div className="flex items-center justify-between">
+              <h2 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                Recent Activity
+              </h2>
+              <button
+                type="button"
+                onClick={() => setActiveTab('history')}
+                className="text-xs font-semibold text-primary flex items-center gap-1 hover:underline"
+              >
+                View All <ChevronRight className="h-3.5 w-3.5" />
+              </button>
+            </div>
+
+            {ledgerLoading || topupsLoading ? (
+              <TransactionRowsSkeleton count={4} />
+            ) : allHistory.slice(0, 5).length > 0 ? (
+              <div className="rounded-2xl border border-border overflow-hidden divide-y divide-border bg-card">
+                {allHistory.slice(0, 5).map(renderTransactionRow)}
+              </div>
+            ) : (
+              <div className="py-12 rounded-2xl border border-dashed border-border bg-card/50 flex flex-col items-center gap-2 text-center px-4">
+                <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#0A1220] border border-border text-muted-foreground">
+                  <ArrowRightLeft className="h-5 w-5" />
+                </span>
+                <p className="text-sm font-semibold text-foreground">No transactions yet</p>
+                <p className="text-xs text-muted-foreground">Deposits, transfers, and rewards will appear here.</p>
+              </div>
+            )}
+          </section>
+        </div>
+      );
+    }
+
+    if (activeTab === 'add') {
+      return (
+        <div className="max-w-xl mx-auto space-y-4">
+          <div className="p-5 sm:p-6 rounded-2xl bg-card border border-border space-y-5">
+            {!gatewayLoading && activeGateway && (
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 border border-primary/25">
+                <span className="w-2 h-2 rounded-full bg-primary animate-pulse" />
+                <span className="text-xs font-semibold text-primary">
+                  {activeGateway === 'cashfree' ? 'Cashfree' : 'Razorpay'} Active
+                </span>
+              </div>
+            )}
+            <form onSubmit={handleDepositSubmit} className="space-y-5">
+              <div>
+                <p className="text-xs font-semibold text-muted-foreground mb-2.5">Quick Select Amount</p>
+                <div className="grid grid-cols-3 gap-2">
+                  {[100, 200, 500, 1000, 2000, 5000].map((amt) => (
+                    <button
+                      key={amt}
+                      type="button"
+                      onClick={() => setDepositAmount(amt)}
+                      className={cn(
+                        'h-11 rounded-xl border transition-colors font-bold text-sm tabular-nums',
+                        depositAmount === amt
+                          ? 'bg-primary text-primary-foreground border-primary'
+                          : 'bg-[#0A1220] border-border text-muted-foreground hover:text-foreground hover:border-primary/40'
+                      )}
+                    >
+                      ₹{amt.toLocaleString()}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <div>
+                <p className="text-xs font-semibold text-muted-foreground mb-2">Custom Amount</p>
+                <div className="relative">
+                  <span className="absolute left-4 top-1/2 -translate-y-1/2 text-primary font-bold text-2xl">
+                    ₹
+                  </span>
+                  <Input
+                    type="number"
+                    value={depositAmount}
+                    onChange={(e) => setDepositAmount(Number(e.target.value))}
+                    className="h-14 font-bold text-2xl pl-10 rounded-xl bg-[#0A1220] border-border tabular-nums"
+                  />
+                </div>
+              </div>
+              <Button
+                type="submit"
+                variant="neon"
+                className="w-full h-12 text-sm font-bold rounded-xl"
+                disabled={isProcessing || !isButtonReady}
+              >
+                {isProcessing ? (
+                  <Loader2 className="h-5 w-5 animate-spin" />
+                ) : (
+                  `Pay ₹${depositAmount.toLocaleString()}`
+                )}
+              </Button>
+            </form>
+          </div>
+        </div>
+      );
+    }
+
+    if (activeTab === 'history') {
+      return (
+        <div className="max-w-4xl mx-auto space-y-4">
+          {ledgerLoading || topupsLoading ? (
+            <TransactionRowsSkeleton count={6} />
+          ) : allHistory.length > 0 ? (
+            <div className="rounded-2xl border border-border overflow-hidden divide-y divide-border bg-card">
+              {allHistory.map(renderTransactionRow)}
+            </div>
+          ) : (
+            <div className="py-20 rounded-2xl border border-dashed border-border bg-card/50 flex flex-col items-center gap-3 text-center px-6">
+              <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#0A1220] border border-border text-muted-foreground">
+                <ArrowRightLeft className="h-6 w-6" />
+              </span>
+              <p className="text-sm font-bold text-foreground">No transactions recorded</p>
+              <p className="text-xs text-muted-foreground">Your ledger entries will appear here automatically.</p>
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    return (
+      <div className="max-w-4xl mx-auto space-y-4">
+        <div className="flex justify-end">
+          <Button variant="neon" size="sm" onClick={handleOpenWithdraw} className="h-10 rounded-xl px-4">
+            <Download className="h-4 w-4" /> Request Payout
+          </Button>
+        </div>
+        {renderWithdrawalsList()}
+      </div>
+    );
+  };
+
+  return (
+    <div className="min-h-svh bg-[#050914] text-foreground flex flex-col lg:flex-row font-body">
+      {/* Subtle Ambient Glow */}
+      <div aria-hidden="true" className="fixed inset-0 pointer-events-none z-0 overflow-hidden">
+        <div className="absolute -top-40 right-0 w-[520px] h-[420px] rounded-full bg-primary/[0.06] blur-[140px]" />
+      </div>
+
+      {/* Desktop Left Sidebar */}
+      <aside className="hidden lg:flex w-64 xl:w-72 shrink-0 h-screen sticky top-0 bg-[#0A1220] border-r border-border flex-col z-20">
+        <div className="px-5 h-16 border-b border-border flex items-center gap-2.5 shrink-0">
+          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary/15 border border-primary/25 text-primary">
+            <Wallet className="h-5 w-5" />
+          </span>
+          <div>
+            <span className="block font-headline text-base font-extrabold uppercase tracking-tight text-foreground leading-none">
+              S<span className="text-primary">Wallet</span>
+            </span>
+            <span className="block text-[10px] font-medium text-muted-foreground mt-0.5">
+              SkillEra Shared Ledger
+            </span>
+          </div>
+        </div>
+
+        <div className="p-4 border-b border-border">
+          <div className="rounded-2xl bg-card border border-primary/25 p-4">
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground mb-1">
+              Your Balance
+            </p>
+            <p className="font-headline text-2xl font-bold text-foreground tabular-nums">
+              ₹<span className="text-primary">{(appUser?.walletBalance || 0).toLocaleString()}</span>
+            </p>
+            <p className="text-[11px] font-mono text-[#718096] mt-1.5 truncate">{appUser?.email}</p>
+          </div>
+        </div>
+
+        <nav className="flex-1 p-3 space-y-1" aria-label="SWallet navigation">
+          {tabs.map(({ id, label, icon: Icon }) => (
+            <button
+              key={id}
+              type="button"
+              onClick={() => setActiveTab(id)}
+              className={cn(
+                'w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-colors',
+                activeTab === id
+                  ? 'bg-primary text-primary-foreground'
+                  : 'text-muted-foreground hover:text-foreground hover:bg-white/[0.05]'
+              )}
+            >
+              <Icon className="h-4 w-4 shrink-0" />
+              <span>{label}</span>
+            </button>
+          ))}
+        </nav>
+
+        <div className="p-4 border-t border-border space-y-3">
+          <button
+            type="button"
+            onClick={() => router.push('/dashboard')}
+            className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl bg-card border border-border text-xs font-semibold text-foreground hover:border-primary/40 hover:text-primary transition-colors"
+          >
+            Back to SkillEra
           </button>
+
+          <div className="flex items-center gap-2.5 px-1">
+            <span className="w-8 h-8 rounded-full bg-primary/15 border border-primary/25 flex items-center justify-center text-xs font-bold text-primary uppercase shrink-0">
+              {appUser?.name?.[0] || 'U'}
+            </span>
+            <div className="min-w-0">
+              <p className="text-xs font-semibold text-foreground truncate">{appUser?.name}</p>
+              <p className="text-[11px] font-mono text-[#718096] truncate">
+                #{appUser?.displayId || 'SK-USER'}
+              </p>
+            </div>
+          </div>
+
+          <Button
+            variant="destructive"
+            size="sm"
+            onClick={() => auth.signOut()}
+            className="w-full h-9 rounded-xl text-xs font-semibold"
+          >
+            <LogOut className="h-3.5 w-3.5 mr-1.5" /> Sign Out
+          </Button>
+        </div>
+      </aside>
+
+      {/* Main Content Area */}
+      <div className="flex-1 flex flex-col min-w-0 relative z-10">
+        {/* Sticky Header (Mobile + Desktop) */}
+        <header className="sticky top-0 z-30 border-b border-border bg-[#0A1220]/95 backdrop-blur-xl">
+          <div className="px-4 lg:px-8 h-14 lg:h-16 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <span className="lg:hidden flex h-9 w-9 items-center justify-center rounded-xl bg-primary/15 border border-primary/25 text-primary shrink-0">
+              <Wallet className="h-4 w-4" />
+            </span>
+            <div className="min-w-0">
+              <h1 className="font-headline text-base lg:text-lg font-bold text-foreground truncate leading-tight">
+                <span className="lg:hidden">SWallet</span>
+                <span className="hidden lg:inline">{tabTitles[activeTab].title}</span>
+              </h1>
+              <p className="text-[11px] lg:text-xs text-muted-foreground truncate">
+                {tabTitles[activeTab].subtitle}
+              </p>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2.5 shrink-0">
+            <div className="hidden sm:block text-right">
+              <p className="text-xs font-semibold text-foreground leading-tight">{appUser?.name}</p>
+              <p className="text-[11px] font-mono text-muted-foreground">{appUser?.email}</p>
+            </div>
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <button
+                  type="button"
+                  aria-label="Account menu"
+                  className="w-9 h-9 rounded-full bg-primary/15 border border-primary/30 flex items-center justify-center text-sm font-bold text-primary uppercase hover:bg-primary/20 transition-colors"
+                >
+                  {appUser?.name?.[0] || 'U'}
+                </button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent
+                align="end"
+                className="bg-[#121F30] border-border text-foreground rounded-2xl shadow-2xl min-w-[200px] p-1.5"
+              >
+                <DropdownMenuLabel className="font-semibold text-xs text-muted-foreground px-3 py-2">
+                  My Account
+                </DropdownMenuLabel>
+                <DropdownMenuSeparator className="bg-border" />
+                <DropdownMenuItem
+                  className="rounded-xl text-sm font-medium cursor-pointer focus:bg-primary/10 focus:text-primary"
+                  onClick={() => router.push('/profile')}
+                >
+                  Profile Settings
+                </DropdownMenuItem>
+                <DropdownMenuItem
+                  className="rounded-xl text-sm font-medium cursor-pointer focus:bg-primary/10 focus:text-primary"
+                  onClick={() => setSetPinOpen(true)}
+                >
+                  Change PIN
+                </DropdownMenuItem>
+                <DropdownMenuItem
+                  className="rounded-xl text-sm font-medium cursor-pointer focus:bg-primary/10 focus:text-primary"
+                  onClick={() => router.push('/dashboard')}
+                >
+                  SkillEra Dashboard
+                </DropdownMenuItem>
+                <DropdownMenuSeparator className="bg-border" />
+                <DropdownMenuItem
+                  className="rounded-xl text-sm font-medium text-[#FCA5A5] cursor-pointer focus:bg-destructive/15 focus:text-[#FCA5A5]"
+                  onClick={() => auth.signOut()}
+                >
+                  <LogOut className="h-4 w-4 mr-2" /> Sign Out
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </div>
+          </div>
         </header>
 
-        {/* Mobile Content */}
-        <main className="relative z-10 max-w-lg mx-auto px-4 pt-5 pb-28">
-          {activeTab === 'home' && (
-            <div className="space-y-4">
-              <div className="relative rounded-3xl overflow-hidden" style={{ background: 'linear-gradient(135deg, #0f1f3d 0%, #0a2a1a 50%, #061a2a 100%)' }}>
-                <div className="absolute inset-0 pointer-events-none">
-                  <div className="absolute top-0 right-0 w-48 h-48 rounded-full bg-primary/15 blur-[60px]" />
-                  <div className="absolute bottom-0 left-0 w-32 h-32 rounded-full bg-blue-500/10 blur-[40px]" />
-                </div>
-                <div className="relative p-6 pb-4">
-                  <div className="flex items-center justify-between mb-6">
-                    <div className="flex items-center gap-2">
-                      <div className="w-8 h-8 rounded-xl bg-primary/20 border border-primary/30 flex items-center justify-center"><Wallet className="h-4 w-4 text-primary" /></div>
-                      <span className="text-[10px] font-black uppercase tracking-widest text-primary/70">SWallet</span>
-                    </div>
-                    <span className="text-[9px] font-bold text-white/40 uppercase tracking-widest border border-white/10 rounded-full px-2.5 py-1">Shared Wallet</span>
-                  </div>
-                  <div className="mb-6">
-                    <p className="text-[10px] font-bold uppercase tracking-widest text-white/40 mb-1">Available Balance</p>
-                    <p className="text-5xl font-black text-white tracking-tight">₹<span className="text-primary">{(appUser?.walletBalance || 0).toLocaleString()}</span></p>
-                  </div>
-                  <div className="flex items-center justify-between pt-4 border-t border-white/5">
-                    <div>
-                      <p className="text-[9px] text-white/40 uppercase tracking-widest font-bold">{appUser?.name}</p>
-                      <p className="text-[10px] font-mono text-white/60">{appUser?.email}</p>
-                    </div>
-                    <span className="text-[9px] font-bold text-primary bg-primary/10 border border-primary/20 rounded-full px-3 py-1 uppercase tracking-wider">ID: {appUser?.displayId || 'SK-UNKNOWN'}</span>
-                  </div>
-                </div>
-              </div>
-              <div className="grid grid-cols-4 gap-2">
-                {[
-                  { icon: Plus, label: 'Add', color: 'text-primary', bg: 'bg-primary/10 border-primary/20', action: () => setActiveTab('add') },
-                  { icon: Send, label: 'Send', color: 'text-blue-400', bg: 'bg-blue-500/10 border-blue-500/20', action: handleOpenTransfer },
-                  { icon: Download, label: 'Withdraw', color: 'text-amber-400', bg: 'bg-amber-500/10 border-amber-500/20', action: handleOpenWithdraw },
-                  { icon: QrCode, label: 'QR', color: 'text-purple-400', bg: 'bg-purple-500/10 border-purple-500/20', action: () => setQrOpen(true) },
-                ].map(({ icon: Icon, label, color, bg, action }) => (
-                  <button key={label} onClick={action} className={cn("flex flex-col items-center justify-center gap-2 p-3 rounded-2xl border transition-all active:scale-95", bg)}>
-                    <Icon className={cn("h-5 w-5", color)} />
-                    <span className={cn("text-[9px] font-black uppercase tracking-wider", color)}>{label}</span>
-                  </button>
-                ))}
-              </div>
-              <div className="flex gap-2.5 p-3 rounded-2xl bg-white/[0.02] border border-white/5">
-                <ShieldCheck className="h-4 w-4 text-primary shrink-0 mt-0.5" />
-                <p className="text-[10px] text-muted-foreground leading-relaxed">Balance syncs across <strong className="text-white">SkillEra</strong> and all connected apps instantly.</p>
-              </div>
-              <div>
-                <div className="flex items-center justify-between mb-3">
-                  <p className="text-xs font-black uppercase tracking-widest text-white">Recent Activity</p>
-                  <button onClick={() => setActiveTab('history')} className="text-[10px] font-bold text-primary flex items-center gap-1">View All <ChevronRight className="h-3 w-3" /></button>
-                </div>
-                {ledgerLoading || topupsLoading ? (
-                  <div className="flex items-center justify-center py-8"><Loader2 className="h-5 w-5 animate-spin text-primary/50" /></div>
-                ) : allHistory.slice(0, 4).length > 0 ? (
-                  <div className="space-y-2">
-                    {allHistory.slice(0, 4).map((item) => (
-                      <div key={item.id} className="p-3 rounded-2xl bg-white/[0.03] border border-white/5 flex items-center justify-between gap-3">
-                        <div className="flex items-center gap-3 min-w-0">
-                          <div className={cn("w-9 h-9 rounded-xl border flex items-center justify-center shrink-0", item.isCredit ? "bg-primary/10 border-primary/20" : "bg-destructive/10 border-destructive/20")}>
-                            {item.isCredit ? <ArrowDownLeft className="h-4 w-4 text-primary" /> : <ArrowUpRight className="h-4 w-4 text-destructive" />}
-                          </div>
-                          <div className="min-w-0">
-                            <p className="text-[11px] font-black uppercase tracking-wide text-white truncate">{item.label}</p>
-                            <p className="text-[9px] text-muted-foreground/60 truncate max-w-[150px]">{format(item.date, 'MMM dd · h:mm a')}</p>
-                          </div>
-                        </div>
-                        <span className={cn("text-sm font-black italic shrink-0", item.isCredit ? "text-primary" : "text-white")}>{item.isCredit ? '+' : '-'}₹{item.amount.toLocaleString()}</span>
-                      </div>
-                    ))}
-                  </div>
-                ) : (
-                  <div className="py-10 rounded-2xl border-2 border-dashed border-white/5 flex flex-col items-center gap-2 opacity-40">
-                    <ArrowRightLeft className="h-7 w-7 text-muted-foreground" />
-                    <p className="text-[10px] font-black uppercase tracking-widest text-muted-foreground/60">No transactions yet</p>
-                  </div>
-                )}
-              </div>
-            </div>
-          )}
-          {activeTab === 'add' && (
-            <div className="space-y-4">
-              <div><h2 className="text-base font-black uppercase tracking-wider text-white mb-1">Add Credits</h2><p className="text-[10px] text-muted-foreground/60">Top up your shared wallet balance.</p></div>
-              <div className="p-5 rounded-3xl bg-white/[0.03] border border-white/5 space-y-4">
-                {!gatewayLoading && activeGateway && (<div className="flex items-center gap-2 mb-2"><div className="w-2 h-2 rounded-full bg-primary animate-pulse" /><span className="text-[10px] font-bold text-primary uppercase tracking-widest">{activeGateway === 'cashfree' ? 'Cashfree' : 'Razorpay'} Active</span></div>)}
-                <form onSubmit={handleDepositSubmit} className="space-y-4">
-                  <div className="grid grid-cols-3 gap-2">
-                    {[100, 200, 500, 1000, 2000, 5000].map(amt => (
-                      <button key={amt} type="button" className={cn("h-11 rounded-xl border transition-all font-black text-xs active:scale-95", depositAmount === amt ? "bg-primary text-primary-foreground border-primary shadow-lg shadow-primary/20" : "bg-white/5 border-white/10 text-muted-foreground")} onClick={() => setDepositAmount(amt)}>₹{amt}</button>
-                    ))}
-                  </div>
-                  <div className="relative"><span className="absolute left-4 top-1/2 -translate-y-1/2 text-primary font-black text-2xl">₹</span><Input type="number" value={depositAmount} onChange={(e) => setDepositAmount(Number(e.target.value))} className="h-14 font-black text-2xl pl-10 rounded-2xl bg-white/5 border-white/10 text-white" /></div>
-                  <Button type="submit" className="w-full h-14 text-sm font-black uppercase rounded-2xl tracking-widest" disabled={isProcessing || !isButtonReady}>{isProcessing ? <Loader2 className="h-5 w-5 animate-spin" /> : `Pay ₹${depositAmount.toLocaleString()}`}</Button>
-                </form>
-              </div>
-            </div>
-          )}
-          {activeTab === 'history' && (
-            <div className="space-y-4">
-              <div><h2 className="text-base font-black uppercase tracking-wider text-white mb-1">Transaction History</h2><p className="text-[10px] text-muted-foreground/60">Immutable ledger of all your wallet activity.</p></div>
-              {ledgerLoading || topupsLoading ? (<div className="flex justify-center py-16"><Loader2 className="h-6 w-6 animate-spin text-primary" /></div>) : allHistory.length > 0 ? (
-                <div className="space-y-2">{allHistory.map((item) => (
-                  <div key={item.id} className="p-3.5 rounded-2xl bg-white/[0.03] border border-white/5 flex items-center justify-between gap-3">
-                    <div className="flex items-center gap-3 min-w-0"><div className={cn("w-10 h-10 rounded-xl border flex items-center justify-center shrink-0", item.isCredit ? "bg-primary/10 border-primary/20" : "bg-destructive/10 border-destructive/20")}>{item.isCredit ? <ArrowDownLeft className="h-4 w-4 text-primary" /> : <ArrowUpRight className="h-4 w-4 text-destructive" />}</div><div className="min-w-0"><p className="text-[11px] font-black uppercase tracking-wide text-white">{item.label}</p><p className="text-[9px] text-muted-foreground/60 truncate max-w-[170px]">{item.details}</p><p className="text-[8px] font-mono text-muted-foreground/40 mt-0.5">{format(item.date, 'MMM dd, yyyy · h:mm a')}</p></div></div>
-                    <span className={cn("text-sm font-black italic shrink-0", item.isCredit ? "text-primary" : "text-white")}>{item.isCredit ? '+' : '-'}₹{item.amount.toLocaleString()}</span>
-                  </div>
-                ))}</div>
-              ) : (<div className="py-16 rounded-3xl border-2 border-dashed border-white/5 flex flex-col items-center gap-3 opacity-40"><ArrowRightLeft className="h-8 w-8 text-muted-foreground" /><p className="text-xs font-black uppercase tracking-widest text-muted-foreground/60">No Transactions Recorded</p></div>)}
-            </div>
-          )}
-          {activeTab === 'withdrawals' && (
-            <div className="space-y-4">
-              <div className="flex items-center justify-between">
-                <div><h2 className="text-base font-black uppercase tracking-wider text-white mb-1">Withdrawals</h2><p className="text-[10px] text-muted-foreground/60">Track your payout request status.</p></div>
-                <button onClick={handleOpenWithdraw} className="flex items-center gap-1.5 bg-primary/10 border border-primary/20 text-primary text-[10px] font-black uppercase tracking-widest px-3 py-2 rounded-xl active:scale-95 transition-all"><Download className="h-3.5 w-3.5" /> Request</button>
-              </div>
-              {withdrawalsLoading ? (<div className="flex justify-center py-16"><Loader2 className="h-6 w-6 animate-spin text-primary" /></div>) : withdrawals && withdrawals.length > 0 ? (
-                <div className="space-y-3">{withdrawals.map((req: any) => {
-                  const steps = [{ label: 'Request Sent', desc: 'Your withdrawal request was received.', done: true }, { label: 'Confirmed by Admin', desc: 'Admin has reviewed and approved.', done: req.status === 'approved' || req.status === 'completed' }, { label: 'Payment Sent', desc: req.status === 'completed' && (req.txnNumber || req.transactionId) ? `Funds transferred. UTR: ${req.txnNumber || req.transactionId}` : 'Funds transferred to your UPI.', done: req.status === 'completed' }];
-                  const isRejected = req.status === 'rejected';
-                  return (
-                    <div key={req.id} className="p-4 rounded-2xl bg-white/[0.03] border border-white/5 space-y-4">
-                      <div className="flex justify-between items-start"><div><p className="text-lg font-black text-white">₹{req.amount?.toLocaleString()}</p><p className="text-[10px] font-mono text-muted-foreground/50">UPI: {req.upiId}</p></div><div className="text-right"><span className={cn("text-[9px] font-black uppercase tracking-widest px-2.5 py-1 rounded-full border", isRejected ? "text-destructive bg-destructive/10 border-destructive/20" : req.status === 'completed' ? "text-primary bg-primary/10 border-primary/20" : "text-amber-400 bg-amber-500/10 border-amber-500/20")}>{isRejected ? 'Rejected' : req.status === 'completed' ? 'Paid' : req.status === 'approved' ? 'Approved' : 'Pending'}</span><p className="text-[9px] font-mono text-muted-foreground/40 mt-1">{req.requestedAt?.toDate() ? format(req.requestedAt.toDate(), 'MMM dd, yyyy') : ''}</p></div></div>
-                      {isRejected ? (<div className="py-2 px-3 rounded-xl bg-destructive/10 border border-destructive/20"><p className="text-[10px] text-destructive font-bold text-center uppercase tracking-wider">This request was rejected by Admin</p></div>) : (
-                        <div className="space-y-2.5">{steps.map((step, i) => (<div key={i} className="flex items-start gap-3"><div className={cn("w-6 h-6 rounded-full border-2 flex items-center justify-center shrink-0 mt-0.5", step.done ? "bg-primary border-primary" : "bg-card border-white/20")}>{step.done ? <CheckCircle2 className="h-3.5 w-3.5 text-primary-foreground" /> : <Clock className="h-3 w-3 text-muted-foreground/40" />}</div><div><p className={cn("text-[11px] font-black uppercase tracking-wide", step.done ? "text-white" : "text-muted-foreground/40")}>{step.label}</p><p className={cn("text-[9px]", step.done ? "text-muted-foreground/60" : "text-muted-foreground/30")}>{step.desc}</p></div></div>))}</div>
-                      )}
-                    </div>
-                  );
-                })}</div>
-              ) : (<div className="py-16 rounded-3xl border-2 border-dashed border-white/5 flex flex-col items-center gap-3 opacity-40"><Download className="h-8 w-8 text-muted-foreground" /><p className="text-xs font-black uppercase tracking-widest text-muted-foreground/60">No Withdrawal Requests</p></div>)}
-            </div>
-          )}
-        </main>
-
-        {/* Mobile Bottom Nav */}
-        <nav className="fixed bottom-0 left-0 right-0 z-40 bg-[#020817]/95 backdrop-blur-2xl border-t border-white/5 px-2 py-2 safe-area-pb">
-          <div className="max-w-lg mx-auto flex items-center justify-around">
-            {tabs.map(({ id, label, icon: Icon }) => (
-              <button key={id} onClick={() => setActiveTab(id)} className={cn("flex flex-col items-center justify-center gap-1 px-4 py-2 rounded-2xl transition-all active:scale-90 min-w-0 flex-1", activeTab === id ? "bg-primary/15 text-primary" : "text-muted-foreground/50 hover:text-white")}>
-                <Icon className={cn("h-5 w-5 transition-all", activeTab === id ? "text-primary" : "")} />
-                <span className={cn("text-[9px] font-black uppercase tracking-wider", activeTab === id ? "text-primary" : "text-muted-foreground/50")}>{label}</span>
-              </button>
-            ))}
+        {/* Scrollable Content */}
+        <main className="flex-1 w-full max-w-6xl mx-auto px-4 pt-4 pb-20 lg:px-8 lg:py-8 lg:pb-12">
+          <div className="lg:hidden mb-4">
+            <h2 className="font-headline text-xl font-bold text-foreground">
+              {tabTitles[activeTab].title}
+            </h2>
           </div>
-        </nav>
+          {renderActiveContent()}
+        </main>
       </div>
 
-      {/* ════════════════════════════════════════════════════════
-          DESKTOP LAYOUT  (>= lg: 1024px)
-          Professional sidebar + full-width dashboard
-          ════════════════════════════════════════════════════════ */}
-      <div className="hidden lg:flex min-h-screen bg-[#020817] text-white" style={{ fontFamily: 'Inter, sans-serif' }}>
-        {/* Background */}
-        <div className="fixed inset-0 pointer-events-none z-0">
-          <div className="absolute top-0 right-0 w-[600px] h-[600px] rounded-full bg-primary/5 blur-[150px]" />
-          <div className="absolute bottom-0 left-64 w-[500px] h-[500px] rounded-full bg-blue-600/5 blur-[150px]" />
-        </div>
-
-        {/* ── Left Sidebar ── */}
-        <aside className="w-64 xl:w-72 flex-shrink-0 h-screen sticky top-0 bg-[#020817] border-r border-white/5 flex flex-col z-20">
-          {/* Logo */}
-          <div className="px-6 py-6 border-b border-white/5">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-2xl bg-primary/15 border border-primary/20 flex items-center justify-center shadow-lg shadow-primary/10">
-                <Wallet className="h-5 w-5 text-primary" />
-              </div>
-              <div>
-                <div className="flex items-center gap-2">
-                  <span className="text-base font-black uppercase tracking-tight text-white italic">SWallet</span>
-                  <span className="text-[9px] bg-primary/20 text-primary border border-primary/30 px-1.5 py-0.5 rounded-md font-bold uppercase tracking-wider">Shared</span>
-                </div>
-                <p className="text-[9px] text-muted-foreground/40 uppercase tracking-widest font-bold mt-0.5">Secure Ledger System</p>
-              </div>
-            </div>
-          </div>
-
-          {/* Balance pill in sidebar */}
-          <div className="px-4 py-4 border-b border-white/5">
-            <div className="rounded-2xl bg-gradient-to-br from-primary/10 to-blue-600/5 border border-primary/10 p-4">
-              <p className="text-[9px] font-bold uppercase tracking-widest text-white/40 mb-1">Your Balance</p>
-              <p className="text-2xl font-black text-white">₹<span className="text-primary">{(appUser?.walletBalance || 0).toLocaleString()}</span></p>
-              <p className="text-[9px] font-mono text-white/30 mt-2 truncate">{appUser?.email}</p>
-            </div>
-          </div>
-
-          {/* Nav Items */}
-          <nav className="flex-1 px-3 py-4 space-y-1">
-            {tabs.map(({ id, label, icon: Icon }) => (
+      {/* Mobile Bottom Nav */}
+      <nav
+        aria-label="SWallet mobile navigation"
+        className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-[#0A1220]/95 backdrop-blur-xl border-t border-border"
+      >
+        <div className="grid grid-cols-4 h-16 max-w-lg mx-auto px-1">
+          {tabs.map(({ id, label, icon: Icon }) => {
+            const isActive = activeTab === id;
+            return (
               <button
                 key={id}
+                type="button"
                 onClick={() => setActiveTab(id)}
                 className={cn(
-                  "w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-bold uppercase tracking-wider transition-all",
-                  activeTab === id
-                    ? "bg-primary/15 text-primary border border-primary/20 shadow-sm shadow-primary/10"
-                    : "text-white/40 hover:text-white hover:bg-white/5 border border-transparent"
+                  'relative flex flex-col items-center justify-center gap-1 text-[11px] font-semibold transition-colors',
+                  isActive ? 'text-primary' : 'text-muted-foreground hover:text-foreground'
                 )}
               >
-                <Icon className="h-4 w-4 shrink-0" />
-                {label}
+                {isActive && (
+                  <span className="absolute top-0 left-1/2 -translate-x-1/2 h-0.5 w-8 rounded-full bg-primary" />
+                )}
+                <span
+                  className={cn(
+                    'flex h-7 w-10 items-center justify-center rounded-full',
+                    isActive ? 'bg-primary/15' : 'bg-transparent'
+                  )}
+                >
+                  <Icon className="h-[19px] w-[19px]" strokeWidth={isActive ? 2.4 : 2} />
+                </span>
+                <span className="leading-none">{label}</span>
               </button>
-            ))}
-          </nav>
-
-          {/* User + Logout */}
-          <div className="px-4 py-4 border-t border-white/5">
-            <div className="flex items-center gap-3 mb-3">
-              <div className="w-8 h-8 rounded-full bg-primary/15 border border-primary/20 flex items-center justify-center text-sm font-black text-primary uppercase">
-                {appUser?.name?.[0] || 'U'}
-              </div>
-              <div className="min-w-0">
-                <p className="text-xs font-bold text-white truncate">{appUser?.name}</p>
-                <p className="text-[9px] font-mono text-white/30 truncate">{appUser?.displayId || 'SK-????'}</p>
-              </div>
-            </div>
-            <button
-              onClick={() => auth.signOut()}
-              className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white/5 border border-white/10 text-white/50 hover:text-red-400 hover:bg-red-500/10 hover:border-red-500/20 transition-all text-xs font-bold uppercase tracking-wider"
-            >
-              <LogOut className="h-4 w-4" /> Sign Out
-            </button>
-          </div>
-        </aside>
-
-        {/* ── Main Content ── */}
-        <div className="flex-1 flex flex-col min-h-screen overflow-y-auto relative z-10">
-          {/* Top bar */}
-          <header className="sticky top-0 z-20 bg-[#020817]/80 backdrop-blur-xl border-b border-white/5 px-8 xl:px-12 py-4 flex items-center justify-between">
-            <div>
-              <h1 className="text-lg font-black uppercase tracking-wide text-white">
-                {activeTab === 'home' ? 'Dashboard' : activeTab === 'add' ? 'Add Credits' : activeTab === 'history' ? 'Transaction History' : 'Withdrawals'}
-              </h1>
-              <p className="text-xs text-white/30 mt-0.5">Welcome back, {appUser?.name?.split(' ')[0]}</p>
-            </div>
-            <div className="flex items-center gap-3">
-              <div className="text-right">
-                <p className="text-xs font-bold text-white">{appUser?.name}</p>
-                <p className="text-[10px] font-mono text-white/30">{appUser?.email}</p>
-              </div>
-              <DropdownMenu>
-                <DropdownMenuTrigger className="outline-none">
-                  <div className="w-9 h-9 rounded-full bg-primary/15 border border-primary/20 flex items-center justify-center text-sm font-black text-primary uppercase cursor-pointer hover:bg-primary/20 transition-all">
-                    {appUser?.name?.[0] || 'U'}
-                  </div>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" className="bg-[#0f1f3d] border-white/10 text-white rounded-xl shadow-xl min-w-[200px] z-50">
-                  <DropdownMenuLabel className="font-bold text-xs uppercase tracking-wider text-white/60">My Account</DropdownMenuLabel>
-                  <DropdownMenuSeparator className="bg-white/10" />
-                  <DropdownMenuItem className="text-sm font-bold cursor-pointer hover:bg-white/5" onClick={() => router.push('/profile')}>
-                    Profile Settings
-                  </DropdownMenuItem>
-                  <DropdownMenuItem className="text-sm font-bold cursor-pointer hover:bg-white/5" onClick={() => setSetPinOpen(true)}>
-                    Change PIN
-                  </DropdownMenuItem>
-                  <DropdownMenuSeparator className="bg-white/10" />
-                  <DropdownMenuItem className="text-sm font-bold text-red-400 cursor-pointer hover:bg-red-500/10 focus:text-red-400 focus:bg-red-500/10" onClick={() => auth.signOut()}>
-                    <LogOut className="h-4 w-4 mr-2" /> Sign Out
-                  </DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
-            </div>
-          </header>
-
-          {/* Page Content */}
-          <main className="flex-1 px-8 xl:px-12 py-8">
-
-            {/* ── HOME TAB ── */}
-            {activeTab === 'home' && (
-              <div className="space-y-6">
-                {/* Stats Row */}
-                <div className="grid grid-cols-3 gap-5">
-                  {/* Balance Card */}
-                  <div className="col-span-2 relative rounded-2xl overflow-hidden border border-white/5 p-8" style={{ background: 'linear-gradient(135deg, #0f1f3d 0%, #0a2a1a 40%, #061a2a 100%)' }}>
-                    <div className="absolute top-0 right-0 w-64 h-64 rounded-full bg-primary/10 blur-[80px] pointer-events-none" />
-                    <div className="absolute bottom-0 left-0 w-48 h-48 rounded-full bg-blue-500/8 blur-[60px] pointer-events-none" />
-                    <div className="relative">
-                      <div className="flex items-center justify-between mb-8">
-                        <div className="flex items-center gap-3">
-                          <div className="w-10 h-10 rounded-xl bg-primary/20 border border-primary/30 flex items-center justify-center"><Wallet className="h-5 w-5 text-primary" /></div>
-                          <div>
-                            <span className="text-xs font-black uppercase tracking-widest text-primary/70">SWallet</span>
-                            <p className="text-[9px] text-white/30 uppercase tracking-widest">Shared Wallet</p>
-                          </div>
-                        </div>
-                        <span className="text-[10px] font-bold text-white/30 uppercase tracking-widest border border-white/10 rounded-full px-3 py-1">Shared Wallet</span>
-                      </div>
-                      <p className="text-sm font-bold uppercase tracking-widest text-white/40 mb-2">Available Balance</p>
-                      <p className="text-6xl font-black text-white tracking-tight mb-8">₹<span className="text-primary">{(appUser?.walletBalance || 0).toLocaleString()}</span></p>
-                      <div className="flex items-center justify-between pt-5 border-t border-white/5">
-                        <div><p className="text-[10px] text-white/40 uppercase tracking-widest font-bold">{appUser?.name}</p><p className="text-xs font-mono text-white/50 mt-0.5">{appUser?.email}</p></div>
-                        <span className="text-[10px] font-bold text-primary bg-primary/10 border border-primary/20 rounded-full px-4 py-1.5 uppercase tracking-wider">ID: {appUser?.displayId || 'SK-UNKNOWN'}</span>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Quick actions vertical */}
-                  <div className="flex flex-col gap-3">
-                    {[
-                      { icon: Plus, label: 'Add Credits', sub: 'Top up wallet', color: 'text-primary', border: 'border-primary/20', bg: 'bg-primary/5 hover:bg-primary/10', action: () => setActiveTab('add') },
-                      { icon: Send, label: 'Send Money', sub: 'Peer transfer', color: 'text-blue-400', border: 'border-blue-500/20', bg: 'bg-blue-500/5 hover:bg-blue-500/10', action: handleOpenTransfer },
-                      { icon: Download, label: 'Withdraw', sub: 'Request payout', color: 'text-amber-400', border: 'border-amber-500/20', bg: 'bg-amber-500/5 hover:bg-amber-500/10', action: handleOpenWithdraw },
-                      { icon: QrCode, label: 'My QR Code', sub: 'Share & receive', color: 'text-purple-400', border: 'border-purple-500/20', bg: 'bg-purple-500/5 hover:bg-purple-500/10', action: () => setQrOpen(true) },
-                    ].map(({ icon: Icon, label, sub, color, border, bg, action }) => (
-                      <button key={label} onClick={action} className={cn("flex items-center gap-4 p-4 rounded-xl border transition-all active:scale-95 text-left", bg, border)}>
-                        <div className={cn("w-9 h-9 rounded-xl flex items-center justify-center shrink-0 bg-white/5", border, 'border')}>
-                          <Icon className={cn("h-4 w-4", color)} />
-                        </div>
-                        <div>
-                          <p className={cn("text-xs font-black uppercase tracking-wider", color)}>{label}</p>
-                          <p className="text-[9px] text-white/30 mt-0.5">{sub}</p>
-                        </div>
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Sync Banner */}
-                <div className="flex items-center gap-4 px-6 py-4 rounded-xl bg-white/[0.02] border border-white/5">
-                  <ShieldCheck className="h-5 w-5 text-primary shrink-0" />
-                  <p className="text-sm text-white/50">Balance syncs across <strong className="text-white">SkillEra</strong> and all connected apps instantly.</p>
-                </div>
-
-                {/* Recent Activity */}
-                <div>
-                  <div className="flex items-center justify-between mb-4">
-                    <h2 className="text-sm font-black uppercase tracking-widest text-white">Recent Activity</h2>
-                    <button onClick={() => setActiveTab('history')} className="text-xs font-bold text-primary flex items-center gap-1 hover:underline">View All <ChevronRight className="h-4 w-4" /></button>
-                  </div>
-                  {ledgerLoading || topupsLoading ? (
-                    <div className="flex items-center justify-center py-12"><Loader2 className="h-8 w-8 animate-spin text-primary/40" /></div>
-                  ) : allHistory.slice(0, 5).length > 0 ? (
-                    <div className="rounded-2xl border border-white/5 overflow-hidden divide-y divide-white/5">
-                      {allHistory.slice(0, 5).map((item) => (
-                        <div key={item.id} className="flex items-center justify-between gap-4 px-6 py-4 bg-white/[0.02] hover:bg-white/[0.04] transition-colors">
-                          <div className="flex items-center gap-4 min-w-0">
-                            <div className={cn("w-10 h-10 rounded-xl border flex items-center justify-center shrink-0", item.isCredit ? "bg-primary/10 border-primary/20" : "bg-red-500/10 border-red-500/20")}>
-                              {item.isCredit ? <ArrowDownLeft className="h-5 w-5 text-primary" /> : <ArrowUpRight className="h-5 w-5 text-red-400" />}
-                            </div>
-                            <div className="min-w-0">
-                              <p className="text-sm font-bold text-white">{item.label}</p>
-                              <p className="text-xs text-white/30 mt-0.5">{format(item.date, 'MMM dd, yyyy · h:mm a')}</p>
-                            </div>
-                          </div>
-                          <span className={cn("text-base font-black shrink-0", item.isCredit ? "text-primary" : "text-white")}>{item.isCredit ? '+' : '-'}₹{item.amount.toLocaleString()}</span>
-                        </div>
-                      ))}
-                    </div>
-                  ) : (
-                    <div className="py-16 rounded-2xl border border-dashed border-white/10 flex flex-col items-center gap-3 text-white/20">
-                      <ArrowRightLeft className="h-10 w-10" />
-                      <p className="text-sm font-bold uppercase tracking-widest">No transactions yet</p>
-                    </div>
-                  )}
-                </div>
-              </div>
-            )}
-
-            {/* ── ADD CREDITS TAB ── */}
-            {activeTab === 'add' && (
-              <div className="max-w-2xl">
-                <div className="mb-8">
-                  <h2 className="text-2xl font-black uppercase tracking-wider text-white mb-2">Add Credits</h2>
-                  <p className="text-sm text-white/40">Top up your shared wallet balance securely.</p>
-                </div>
-                <div className="rounded-2xl border border-white/5 bg-white/[0.02] p-8">
-                  {!gatewayLoading && activeGateway && (
-                    <div className="flex items-center gap-2 mb-6 px-4 py-2.5 rounded-xl bg-primary/5 border border-primary/10 w-fit">
-                      <div className="w-2 h-2 rounded-full bg-primary animate-pulse" />
-                      <span className="text-xs font-bold text-primary uppercase tracking-widest">{activeGateway === 'cashfree' ? 'Cashfree' : 'Razorpay'} Active</span>
-                    </div>
-                  )}
-                  <form onSubmit={handleDepositSubmit} className="space-y-6">
-                    <div>
-                      <p className="text-xs font-bold uppercase tracking-widest text-white/40 mb-3">Quick Select Amount</p>
-                      <div className="grid grid-cols-3 gap-3">
-                        {[100, 200, 500, 1000, 2000, 5000].map(amt => (
-                          <button key={amt} type="button"
-                            className={cn("h-14 rounded-xl border transition-all font-black text-sm active:scale-95 hover:bg-white/10",
-                              depositAmount === amt ? "bg-primary text-black border-primary shadow-lg shadow-primary/20" : "bg-white/5 border-white/10 text-white/60"
-                            )}
-                            onClick={() => setDepositAmount(amt)}>₹{amt.toLocaleString()}
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-                    <div>
-                      <p className="text-xs font-bold uppercase tracking-widest text-white/40 mb-3">Custom Amount</p>
-                      <div className="relative">
-                        <span className="absolute left-5 top-1/2 -translate-y-1/2 text-primary font-black text-3xl">₹</span>
-                        <Input type="number" value={depositAmount} onChange={(e) => setDepositAmount(Number(e.target.value))} className="h-16 font-black text-3xl pl-12 rounded-xl bg-white/5 border-white/10 text-white focus:border-primary/40" />
-                      </div>
-                    </div>
-                    <Button type="submit" className="w-full h-14 text-base font-black uppercase rounded-xl tracking-widest" disabled={isProcessing || !isButtonReady}>
-                      {isProcessing ? <Loader2 className="h-6 w-6 animate-spin" /> : `Pay ₹${depositAmount.toLocaleString()}`}
-                    </Button>
-                  </form>
-                </div>
-              </div>
-            )}
-
-            {/* ── HISTORY TAB ── */}
-            {activeTab === 'history' && (
-              <div>
-                <div className="mb-8">
-                  <h2 className="text-2xl font-black uppercase tracking-wider text-white mb-2">Transaction History</h2>
-                  <p className="text-sm text-white/40">Complete immutable ledger of all wallet activity.</p>
-                </div>
-                {ledgerLoading || topupsLoading ? (
-                  <div className="flex justify-center py-24"><Loader2 className="h-10 w-10 animate-spin text-primary/40" /></div>
-                ) : allHistory.length > 0 ? (
-                  <div className="rounded-2xl border border-white/5 overflow-hidden divide-y divide-white/5">
-                    <div className="grid grid-cols-[auto_1fr_auto] gap-4 px-6 py-3 bg-white/[0.01] text-[10px] font-black uppercase tracking-widest text-white/25">
-                      <span>Type</span><span>Details</span><span>Amount</span>
-                    </div>
-                    {allHistory.map((item) => (
-                      <div key={item.id} className="flex items-center gap-5 px-6 py-4 bg-white/[0.02] hover:bg-white/[0.04] transition-colors">
-                        <div className={cn("w-11 h-11 rounded-xl border flex items-center justify-center shrink-0", item.isCredit ? "bg-primary/10 border-primary/20" : "bg-red-500/10 border-red-500/20")}>
-                          {item.isCredit ? <ArrowDownLeft className="h-5 w-5 text-primary" /> : <ArrowUpRight className="h-5 w-5 text-red-400" />}
-                        </div>
-                        <div className="flex-1 min-w-0">
-                          <p className="text-sm font-bold text-white">{item.label}</p>
-                          <p className="text-xs text-white/30 mt-0.5 truncate">{item.details}</p>
-                          <p className="text-[10px] font-mono text-white/20 mt-0.5">{format(item.date, 'MMM dd, yyyy · h:mm a')}</p>
-                        </div>
-                        <span className={cn("text-base font-black shrink-0", item.isCredit ? "text-primary" : "text-white")}>{item.isCredit ? '+' : '-'}₹{item.amount.toLocaleString()}</span>
-                      </div>
-                    ))}
-                  </div>
-                ) : (
-                  <div className="py-24 rounded-2xl border border-dashed border-white/10 flex flex-col items-center gap-4 text-white/20">
-                    <ArrowRightLeft className="h-12 w-12" />
-                    <p className="text-sm font-bold uppercase tracking-widest">No Transactions Recorded</p>
-                  </div>
-                )}
-              </div>
-            )}
-
-            {/* ── WITHDRAWALS TAB ── */}
-            {activeTab === 'withdrawals' && (
-              <div>
-                <div className="mb-8 flex items-start justify-between">
-                  <div>
-                    <h2 className="text-2xl font-black uppercase tracking-wider text-white mb-2">Withdrawals</h2>
-                    <p className="text-sm text-white/40">Track your payout request status.</p>
-                  </div>
-                  <button onClick={handleOpenWithdraw} className="flex items-center gap-2 bg-primary text-black text-xs font-black uppercase tracking-widest px-5 py-3 rounded-xl hover:bg-primary/90 transition-all active:scale-95">
-                    <Download className="h-4 w-4" /> Request Payout
-                  </button>
-                </div>
-                {withdrawalsLoading ? (<div className="flex justify-center py-24"><Loader2 className="h-10 w-10 animate-spin text-primary/40" /></div>) : withdrawals && withdrawals.length > 0 ? (
-                  <div className="space-y-4">
-                    {withdrawals.map((req: any) => {
-                      const steps = [{ label: 'Request Sent', desc: 'Your withdrawal request was received.', done: true }, { label: 'Confirmed by Admin', desc: 'Admin has reviewed and approved.', done: req.status === 'approved' || req.status === 'completed' }, { label: 'Payment Sent', desc: req.status === 'completed' && (req.txnNumber || req.transactionId) ? `Funds transferred. UTR: ${req.txnNumber || req.transactionId}` : 'Funds transferred to your UPI.', done: req.status === 'completed' }];
-                      const isRejected = req.status === 'rejected';
-                      return (
-                        <div key={req.id} className="rounded-2xl border border-white/5 bg-white/[0.02] overflow-hidden">
-                          <div className="px-6 py-5 flex items-center justify-between border-b border-white/5">
-                            <div>
-                              <p className="text-2xl font-black text-white">₹{req.amount?.toLocaleString()}</p>
-                              <p className="text-xs font-mono text-white/30 mt-1">UPI: {req.upiId}</p>
-                            </div>
-                            <div className="text-right">
-                              <span className={cn("text-xs font-black uppercase tracking-widest px-4 py-2 rounded-full border", isRejected ? "text-red-400 bg-red-500/10 border-red-500/20" : req.status === 'completed' ? "text-primary bg-primary/10 border-primary/20" : "text-amber-400 bg-amber-500/10 border-amber-500/20")}>{isRejected ? 'Rejected' : req.status === 'completed' ? 'Paid' : req.status === 'approved' ? 'Approved' : 'Pending'}</span>
-                              <p className="text-xs font-mono text-white/20 mt-2">{req.requestedAt?.toDate() ? format(req.requestedAt.toDate(), 'MMM dd, yyyy') : ''}</p>
-                            </div>
-                          </div>
-                          <div className="px-6 py-5">
-                            {isRejected ? (
-                              <div className="py-3 px-4 rounded-xl bg-red-500/10 border border-red-500/20"><p className="text-sm text-red-400 font-bold text-center uppercase tracking-wider">This request was rejected by Admin</p></div>
-                            ) : (
-                              <div className="flex items-center gap-0">
-                                {steps.map((step, i) => (
-                                  <div key={i} className="flex-1 flex flex-col items-center gap-2">
-                                    <div className="flex items-center w-full">
-                                      {i > 0 && <div className={cn("flex-1 h-0.5", steps[i-1].done ? "bg-primary/30" : "bg-white/10")} />}
-                                      <div className={cn("w-8 h-8 rounded-full border-2 flex items-center justify-center shrink-0", step.done ? "bg-primary border-primary" : "bg-card border-white/20")}>
-                                        {step.done ? <CheckCircle2 className="h-4 w-4 text-black" /> : <Clock className="h-3.5 w-3.5 text-white/30" />}
-                                      </div>
-                                      {i < steps.length - 1 && <div className={cn("flex-1 h-0.5", step.done ? "bg-primary/30" : "bg-white/10")} />}
-                                    </div>
-                                    <div className="text-center px-2">
-                                      <p className={cn("text-[10px] font-black uppercase tracking-wide", step.done ? "text-white" : "text-white/25")}>{step.label}</p>
-                                      <p className={cn("text-[9px] mt-0.5", step.done ? "text-white/40" : "text-white/15")}>{step.desc}</p>
-                                    </div>
-                                  </div>
-                                ))}
-                              </div>
-                            )}
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-                ) : (
-                  <div className="py-24 rounded-2xl border border-dashed border-white/10 flex flex-col items-center gap-4 text-white/20">
-                    <Download className="h-12 w-12" />
-                    <p className="text-sm font-bold uppercase tracking-widest">No Withdrawal Requests</p>
-                    <button onClick={handleOpenWithdraw} className="mt-2 flex items-center gap-2 bg-white/5 border border-white/10 text-white/50 text-xs font-bold uppercase tracking-wider px-5 py-2.5 rounded-xl hover:bg-white/10 transition-all">
-                      <Download className="h-4 w-4" /> Create First Request
-                    </button>
-                  </div>
-                )}
-              </div>
-            )}
-
-          </main>
+            );
+          })}
         </div>
-      </div>
+      </nav>
 
-      {/* ── Global Dialogs (shared by both mobile and desktop) ── */}
+      {/* ── Shared Dialogs ── */}
 
       {/* Send Money Dialog */}
       <Dialog open={transferOpen} onOpenChange={setTransferOpen}>
-        <DialogContent className="border-white/5 bg-[#0a1628]/95 backdrop-blur-2xl rounded-3xl max-w-sm mx-4">
+        <DialogContent className="border-border bg-[#121F30] rounded-2xl w-[calc(100vw-2rem)] max-w-sm">
           <DialogHeader>
-            <DialogTitle className="text-base font-black uppercase tracking-tight flex items-center gap-2"><Send className="h-4 w-4 text-primary" /> Peer Transfer</DialogTitle>
-            <DialogDescription className="text-xs">Send credits instantly to another user.</DialogDescription>
+            <DialogTitle className="text-base font-bold flex items-center gap-2 text-foreground">
+              <Send className="h-4 w-4 text-primary" /> Peer Transfer
+            </DialogTitle>
+            <DialogDescription className="text-xs text-muted-foreground">
+              Send credits instantly to another SWallet user.
+            </DialogDescription>
           </DialogHeader>
-          <form onSubmit={handleTransferSubmit} className="space-y-3 pt-2">
+          <form onSubmit={handleTransferSubmit} className="space-y-3.5 pt-2">
             <div className="space-y-1.5">
-              <div className="flex justify-between items-end">
-                <label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground/60">Recipient Email</label>
-                <button type="button" onClick={() => { setTransferOpen(false); setScannerOpen(true); }} className="text-[10px] text-primary font-black uppercase tracking-widest flex items-center gap-1 hover:text-primary/80 transition-colors"><QrCode className="h-3 w-3" /> Scan QR</button>
+              <div className="flex justify-between items-center">
+                <label className="text-xs font-medium text-muted-foreground">Recipient Email</label>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setTransferOpen(false);
+                    setScannerOpen(true);
+                  }}
+                  className="text-xs text-primary font-semibold flex items-center gap-1 hover:underline"
+                >
+                  <QrCode className="h-3.5 w-3.5" /> Scan QR
+                </button>
               </div>
-              <Input type="email" placeholder="recipient@example.com" value={recipientEmail} onChange={(e) => setRecipientEmail(e.target.value)} className="h-11 bg-black/30 border-white/10 rounded-xl text-sm text-white" required />
+              <Input
+                type="email"
+                placeholder="recipient@example.com"
+                value={recipientEmail}
+                onChange={(e) => setRecipientEmail(e.target.value)}
+                required
+              />
             </div>
-            <div className="space-y-1.5"><label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground/60">Amount (₹)</label><Input type="number" placeholder="0.00" value={transferAmount} onChange={(e) => setTransferAmount(e.target.value)} className="h-11 bg-black/30 border-white/10 rounded-xl text-sm text-white font-bold" required /></div>
-            <div className="space-y-1.5"><label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground/60">Remarks (optional)</label><Input type="text" placeholder="Reason for transfer" value={transferDesc} onChange={(e) => setTransferDesc(e.target.value)} className="h-11 bg-black/30 border-white/10 rounded-xl text-sm text-white" /></div>
-            <Button type="submit" disabled={isTransferring} className="w-full h-12 font-black uppercase tracking-widest text-xs rounded-2xl mt-2">{isTransferring ? <Loader2 className="h-4 w-4 animate-spin" /> : 'Confirm Send'}</Button>
+            <div className="space-y-1.5">
+              <label className="text-xs font-medium text-muted-foreground">Amount (₹)</label>
+              <Input
+                type="number"
+                placeholder="0.00"
+                value={transferAmount}
+                onChange={(e) => setTransferAmount(e.target.value)}
+                className="font-bold tabular-nums"
+                required
+              />
+            </div>
+            <div className="space-y-1.5">
+              <label className="text-xs font-medium text-muted-foreground">Remarks (optional)</label>
+              <Input
+                type="text"
+                placeholder="Reason for transfer"
+                value={transferDesc}
+                onChange={(e) => setTransferDesc(e.target.value)}
+              />
+            </div>
+            <Button type="submit" variant="neon" disabled={isTransferring} className="w-full h-11 font-bold text-sm rounded-xl mt-2">
+              {isTransferring ? <Loader2 className="h-4 w-4 animate-spin" /> : 'Confirm Send'}
+            </Button>
           </form>
         </DialogContent>
       </Dialog>
 
       {/* Withdrawal Dialog */}
       <Dialog open={withdrawOpen} onOpenChange={setWithdrawOpen}>
-        <DialogContent className="border-white/5 bg-[#0a1628]/95 backdrop-blur-2xl rounded-3xl max-w-sm mx-4">
+        <DialogContent className="border-border bg-[#121F30] rounded-2xl w-[calc(100vw-2rem)] max-w-sm">
           <DialogHeader>
-            <DialogTitle className="text-base font-black uppercase tracking-tight flex items-center gap-2"><Download className="h-4 w-4 text-primary" /> Request Payout</DialogTitle>
-            <DialogDescription className="text-xs">Withdraw funds to your UPI. Admin processes manually.</DialogDescription>
+            <DialogTitle className="text-base font-bold flex items-center gap-2 text-foreground">
+              <Download className="h-4 w-4 text-primary" /> Request Payout
+            </DialogTitle>
+            <DialogDescription className="text-xs text-muted-foreground">
+              Withdraw funds to your UPI ID. Processed after admin verification.
+            </DialogDescription>
           </DialogHeader>
-          <form onSubmit={handleWithdrawalSubmit} className="space-y-3 pt-2">
-            <div className="space-y-1.5"><label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground/60">Withdrawal Amount (₹)</label><Input type="number" placeholder="0.00" value={withdrawAmount} onChange={(e) => setWithdrawAmount(e.target.value)} className="h-11 bg-black/30 border-white/10 rounded-xl text-sm text-white font-bold" required /></div>
-            <div className="space-y-1.5"><label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground/60">UPI ID</label><Input type="text" placeholder="name@okhdfcbank" value={withdrawUpiId} onChange={(e) => setWithdrawUpiId(e.target.value)} className="h-11 bg-black/30 border-white/10 rounded-xl text-sm text-white" required /></div>
-            <div className="space-y-1.5"><label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground/60">Confirm Account Email</label><Input type="email" placeholder="Your registered email" value={withdrawConfirmEmail} onChange={(e) => setWithdrawConfirmEmail(e.target.value)} className="h-11 bg-black/30 border-white/10 rounded-xl text-sm text-white" required /></div>
-            <Button type="submit" disabled={isWithdrawing} className="w-full h-12 font-black uppercase tracking-widest text-xs rounded-2xl mt-2">{isWithdrawing ? <Loader2 className="h-4 w-4 animate-spin" /> : 'Request Payout'}</Button>
+          <form onSubmit={handleWithdrawalSubmit} className="space-y-3.5 pt-2">
+            <div className="space-y-1.5">
+              <label className="text-xs font-medium text-muted-foreground">Withdrawal Amount (₹)</label>
+              <Input
+                type="number"
+                placeholder="0.00"
+                value={withdrawAmount}
+                onChange={(e) => setWithdrawAmount(e.target.value)}
+                className="font-bold tabular-nums"
+                required
+              />
+            </div>
+            <div className="space-y-1.5">
+              <label className="text-xs font-medium text-muted-foreground">UPI ID</label>
+              <Input
+                type="text"
+                placeholder="name@okhdfcbank"
+                value={withdrawUpiId}
+                onChange={(e) => setWithdrawUpiId(e.target.value)}
+                required
+              />
+            </div>
+            <div className="space-y-1.5">
+              <label className="text-xs font-medium text-muted-foreground">Confirm Account Email</label>
+              <Input
+                type="email"
+                placeholder="Your registered email"
+                value={withdrawConfirmEmail}
+                onChange={(e) => setWithdrawConfirmEmail(e.target.value)}
+                required
+              />
+            </div>
+            <Button type="submit" variant="neon" disabled={isWithdrawing} className="w-full h-11 font-bold text-sm rounded-xl mt-2">
+              {isWithdrawing ? <Loader2 className="h-4 w-4 animate-spin" /> : 'Request Payout'}
+            </Button>
           </form>
         </DialogContent>
       </Dialog>
 
       {/* Set PIN Dialog */}
       <Dialog open={setPinOpen} onOpenChange={setSetPinOpen}>
-        <DialogContent className="border-white/5 bg-[#0a1628]/95 backdrop-blur-2xl rounded-3xl max-w-sm mx-4">
+        <DialogContent className="border-border bg-[#121F30] rounded-2xl w-[calc(100vw-2rem)] max-w-sm">
           <DialogHeader>
-            <DialogTitle className="text-base font-black uppercase tracking-tight flex items-center gap-2"><ShieldCheck className="h-4 w-4 text-primary" /> Setup Security PIN</DialogTitle>
-            <DialogDescription className="text-xs">Create a 4-digit PIN to secure your transactions.</DialogDescription>
+            <DialogTitle className="text-base font-bold flex items-center gap-2 text-foreground">
+              <ShieldCheck className="h-4 w-4 text-primary" /> Setup Security PIN
+            </DialogTitle>
+            <DialogDescription className="text-xs text-muted-foreground">
+              Create a 4-digit PIN to protect outgoing transactions.
+            </DialogDescription>
           </DialogHeader>
-          <form onSubmit={handleSetPinSubmit} className="space-y-3 pt-2">
-            <div className="space-y-1.5"><label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground/60">New PIN</label><Input type="password" placeholder="••••" maxLength={4} value={newPin} onChange={(e) => setNewPin(e.target.value)} className="h-11 bg-black/30 border-white/10 rounded-xl text-sm text-center tracking-[1em] text-white font-black" required /></div>
-            <div className="space-y-1.5"><label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground/60">Confirm PIN</label><Input type="password" placeholder="••••" maxLength={4} value={confirmPin} onChange={(e) => setConfirmPin(e.target.value)} className="h-11 bg-black/30 border-white/10 rounded-xl text-sm text-center tracking-[1em] text-white font-black" required /></div>
-            <Button type="submit" disabled={isSettingPin} className="w-full h-12 font-black uppercase tracking-widest text-xs rounded-2xl mt-2">{isSettingPin ? <Loader2 className="h-4 w-4 animate-spin" /> : 'Set PIN'}</Button>
+          <form onSubmit={handleSetPinSubmit} className="space-y-3.5 pt-2">
+            <div className="space-y-1.5">
+              <label className="text-xs font-medium text-muted-foreground">New PIN</label>
+              <Input
+                type="password"
+                placeholder="••••"
+                maxLength={4}
+                value={newPin}
+                onChange={(e) => setNewPin(e.target.value)}
+                className="text-center tracking-[1em] font-bold"
+                required
+              />
+            </div>
+            <div className="space-y-1.5">
+              <label className="text-xs font-medium text-muted-foreground">Confirm PIN</label>
+              <Input
+                type="password"
+                placeholder="••••"
+                maxLength={4}
+                value={confirmPin}
+                onChange={(e) => setConfirmPin(e.target.value)}
+                className="text-center tracking-[1em] font-bold"
+                required
+              />
+            </div>
+            <Button type="submit" variant="neon" disabled={isSettingPin} className="w-full h-11 font-bold text-sm rounded-xl mt-2">
+              {isSettingPin ? <Loader2 className="h-4 w-4 animate-spin" /> : 'Set PIN'}
+            </Button>
           </form>
         </DialogContent>
       </Dialog>
 
       {/* Enter PIN Prompt Dialog */}
-      <Dialog open={pinPromptOpen} onOpenChange={(open) => { setPinPromptOpen(open); if (!open) setPendingAction(null); }}>
-        <DialogContent className="border-white/5 bg-[#0a1628]/95 backdrop-blur-2xl rounded-3xl max-w-sm mx-4">
+      <Dialog
+        open={pinPromptOpen}
+        onOpenChange={(open) => {
+          setPinPromptOpen(open);
+          if (!open) setPendingAction(null);
+        }}
+      >
+        <DialogContent className="border-border bg-[#121F30] rounded-2xl w-[calc(100vw-2rem)] max-w-sm">
           <DialogHeader>
-            <DialogTitle className="text-base font-black uppercase tracking-tight flex items-center gap-2"><ShieldCheck className="h-4 w-4 text-primary" /> Enter PIN to Confirm</DialogTitle>
-            <DialogDescription className="text-xs">Please enter your 4-digit security PIN.</DialogDescription>
+            <DialogTitle className="text-base font-bold flex items-center gap-2 text-foreground">
+              <ShieldCheck className="h-4 w-4 text-primary" /> Enter PIN to Confirm
+            </DialogTitle>
+            <DialogDescription className="text-xs text-muted-foreground">
+              Please enter your 4-digit security PIN.
+            </DialogDescription>
           </DialogHeader>
-          <form onSubmit={handlePinConfirm} className="space-y-3 pt-2">
-            <div className="space-y-1.5"><label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground/60">4-Digit PIN</label><Input type="password" placeholder="••••" maxLength={4} value={pin} onChange={(e) => setPin(e.target.value)} className="h-11 bg-black/30 border-white/10 rounded-xl text-sm text-center tracking-[1em] text-white font-black" required autoFocus /></div>
-            <Button type="submit" disabled={isTransferring || isWithdrawing} className="w-full h-12 font-black uppercase tracking-widest text-xs rounded-2xl mt-2">{(isTransferring || isWithdrawing) ? <Loader2 className="h-4 w-4 animate-spin" /> : 'Confirm Transaction'}</Button>
+          <form onSubmit={handlePinConfirm} className="space-y-3.5 pt-2">
+            <div className="space-y-1.5">
+              <label className="text-xs font-medium text-muted-foreground">4-Digit PIN</label>
+              <Input
+                type="password"
+                placeholder="••••"
+                maxLength={4}
+                value={pin}
+                onChange={(e) => setPin(e.target.value)}
+                className="text-center tracking-[1em] font-bold"
+                required
+                autoFocus
+              />
+            </div>
+            <Button
+              type="submit"
+              variant="neon"
+              disabled={isTransferring || isWithdrawing}
+              className="w-full h-11 font-bold text-sm rounded-xl mt-2"
+            >
+              {isTransferring || isWithdrawing ? <Loader2 className="h-4 w-4 animate-spin" /> : 'Confirm Transaction'}
+            </Button>
           </form>
         </DialogContent>
       </Dialog>
 
-      {/* QR Code Dialog */}
+      {/* QR Code Dialog — pure white QR pad so mobile cameras scan reliably */}
       <Dialog open={qrOpen} onOpenChange={setQrOpen}>
-        <DialogContent className="border-white/5 bg-[#0a1628]/95 backdrop-blur-2xl rounded-3xl max-w-xs mx-4 flex flex-col items-center text-center">
+        <DialogContent className="border-border bg-[#121F30] rounded-2xl w-[calc(100vw-2rem)] max-w-xs flex flex-col items-center text-center">
           <DialogHeader className="w-full text-center">
-            <DialogTitle className="text-base font-black uppercase tracking-tight">Receive Funds</DialogTitle>
-            <DialogDescription className="text-xs">Share your QR or email to receive credits.</DialogDescription>
+            <DialogTitle className="text-base font-bold text-foreground">Receive Funds</DialogTitle>
+            <DialogDescription className="text-xs text-muted-foreground">
+              Share your QR code or email to receive credits.
+            </DialogDescription>
           </DialogHeader>
-          <div className="bg-white p-5 rounded-2xl my-4 shadow-inner flex flex-col items-center justify-center">
+          <div className="bg-white p-4 rounded-2xl my-3 flex items-center justify-center shadow-lg">
             {appUser?.email ? (
               <QRCode value={`swallet:${appUser.email}`} size={160} level="M" />
             ) : (
               <Loader2 className="h-8 w-8 animate-spin text-black/50" />
             )}
           </div>
-          <div className="space-y-0.5 mb-2">
-            <p className="text-sm font-black text-white uppercase tracking-wide">{appUser?.name}</p>
-            <p className="text-[10px] font-mono text-muted-foreground/60">{appUser?.email}</p>
+          <div className="space-y-0.5 mb-1">
+            <p className="text-sm font-bold text-foreground">{appUser?.name}</p>
+            <p className="text-xs font-mono text-muted-foreground">{appUser?.email}</p>
           </div>
-          <p className="text-[9px] text-muted-foreground/40 uppercase tracking-widest">Others can scan to send funds</p>
+          <p className="text-[11px] text-[#718096]">Scan with SWallet to transfer instantly</p>
         </DialogContent>
       </Dialog>
+
       {/* Scanner Dialog */}
       <Dialog open={scannerOpen} onOpenChange={setScannerOpen}>
-        <DialogContent className="border-white/5 bg-[#0a1628]/95 backdrop-blur-2xl rounded-3xl max-w-sm mx-4 flex flex-col items-center">
+        <DialogContent className="border-border bg-[#121F30] rounded-2xl w-[calc(100vw-2rem)] max-w-sm flex flex-col items-center">
           <DialogHeader className="w-full text-center">
-            <DialogTitle className="text-base font-black uppercase tracking-tight">Scan QR</DialogTitle>
-            <DialogDescription className="text-xs">Scan another user's SWallet QR code to send funds.</DialogDescription>
+            <DialogTitle className="text-base font-bold text-foreground">Scan QR</DialogTitle>
+            <DialogDescription className="text-xs text-muted-foreground">
+              Scan another user&apos;s SWallet QR code to send funds.
+            </DialogDescription>
           </DialogHeader>
-          <div className="w-full h-64 overflow-hidden rounded-2xl border-2 border-primary/20 my-2 relative bg-black flex items-center justify-center">
+          <div className="w-full h-64 overflow-hidden rounded-2xl border border-primary/30 my-2 relative bg-[#0A1220] flex items-center justify-center">
             {scannerOpen ? (
-              <Scanner 
+              <Scanner
                 onScan={handleScan}
                 onError={(err) => console.log('Scanner error:', err)}
-                components={{ audio: false, finder: true }}
+                components={{ finder: true }}
                 styles={{ container: { width: '100%', height: '100%' } }}
               />
             ) : (
-              <Loader2 className="h-8 w-8 animate-spin text-white/20" />
+              <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
             )}
           </div>
-          <p className="text-[9px] text-muted-foreground/40 uppercase tracking-widest text-center">Please grant camera permissions if prompted</p>
+          <p className="text-xs text-muted-foreground text-center">
+            Grant camera permissions if prompted.
+          </p>
         </DialogContent>
       </Dialog>
-    </>
+    </div>
   );
 }

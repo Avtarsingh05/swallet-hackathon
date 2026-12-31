@@ -5,7 +5,7 @@ import { Card, CardContent } from '@/components/ui/card';
 
 export default function SWalletTermsAndConditions() {
   return (
-    <div className="min-h-screen bg-[#020817] text-white selection:bg-primary/30 py-8 px-4 sm:px-6 lg:px-8 font-sans">
+    <div className="min-h-svh bg-[#050914] text-foreground selection:bg-primary/30 py-8 px-4 sm:px-6 lg:px-8 font-body">
       <div className="max-w-3xl mx-auto space-y-6">
         
         {/* Header */}

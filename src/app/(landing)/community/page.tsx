@@ -10,8 +10,8 @@ export default function CommunityPage() {
       <section className="w-full pt-32 pb-16 relative overflow-hidden">
         <div className="container px-4 text-center">
           <AnimatedSection>
-            <h1 className="font-headline text-5xl md:text-6xl font-bold mb-6 text-white">
-              Join Our <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary to-secondary neon-glow">Community</span>
+            <h1 className="font-headline text-4xl sm:text-5xl md:text-6xl font-bold mb-6 text-foreground">
+              Join Our <span className="text-primary">Community</span>
             </h1>
             <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
               Connect with over 500,000 passionate gamers. Find squads, share strategies, and grow together.
@@ -89,8 +89,8 @@ export default function CommunityPage() {
                     {user.badge}
                   </div>
                   <div className="flex items-center gap-4 mb-4 mt-2">
-                    <div className="w-12 h-12 rounded-full bg-secondary/20 flex items-center justify-center">
-                      <Medal className="h-6 w-6 text-secondary" />
+                    <div className="w-12 h-12 rounded-xl bg-primary/15 flex items-center justify-center">
+                      <Medal className="h-6 w-6 text-primary" />
                     </div>
                     <div>
                       <h4 className="font-bold text-white text-lg">{user.name}</h4>
